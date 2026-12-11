@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>s2a22 — محرك بحث الأبحاث العلمية</title>
+<meta name="description" content="s2a22 — ابحث في الأبحاث العلمية مجاناً عبر OpenAlex وCrossref وEurope PMC وDOAJ وSemantic Scholar وZenodo وHAL، مع بحث متقدم في Google Scholar.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231b5cff'/%3E%3Ccircle cx='28' cy='28' r='12' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M37 37l13 13' stroke='%23fff' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Newsreader:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+:root{--paper:#fff;--ink:#000;--ink2:#4d4d4d;--soft:#d9d9d9;
+  --muted:var(--ink2);--muted2:var(--ink2);--accent:var(--ink);--accent2:var(--ink);--red:var(--ink);
+  --f:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;--s:"Newsreader",Georgia,"Times New Roman",serif}
+[data-theme=dark]{--paper:#000;--ink:#fff;--ink2:#b8b8b8;--soft:#3a3a3a}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.7 var(--f);min-height:100vh;display:flex;flex-direction:column}
+body.modal-open{overflow:hidden}
+a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ltr{direction:ltr;text-align:left}
+::selection{background:var(--ink);color:var(--paper)}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px;border-bottom:3px solid var(--ink)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:34px;height:34px;color:var(--ink)}
+.logo b{font:700 28px/1 var(--s);direction:ltr;letter-spacing:-.5px}
+.logo span{font-size:13px;color:var(--ink2)}
+.hbtns{display:flex;gap:8px}
+
+.btn{border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:6px 16px;font-size:14px;font-weight:500;border-radius:2px;min-height:40px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:var(--paper);color:var(--ink)}
+.btn.sm{min-height:34px;padding:3px 13px;font-size:13px}
+.btn.exp{border-style:dashed}
+.btn:disabled{opacity:.5}
+
+main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:48px 20px 72px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.2;font-weight:700;margin-bottom:12px}
+.lead{color:var(--ink2);max-width:620px;margin-bottom:28px}
+.search{display:flex;border:3px solid var(--ink)}
+.search:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.search input{flex:1;min-width:0;border:0;background:transparent;outline:0;font-size:20px;padding:16px 18px}
+.search input::placeholder{color:var(--ink2)}
+.search button{border:0;background:var(--ink);color:var(--paper);padding:0 36px;font-size:18px;font-weight:700}
+.search button:disabled{opacity:.5}
+.tries{margin-top:12px;font-size:14px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 16px}
+.tries button{background:none;border:0;border-bottom:1px solid var(--ink);padding:0;direction:ltr;color:var(--ink)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:40px 0 14px}
+.tab{border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:6px 14px;font-size:14px;border-radius:2px}
+.tab:hover{background:var(--soft)}
+.tab.active{background:var(--ink);color:var(--paper)}
+.tab.sch{margin-inline-start:16px}
+
+.filters{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end;padding:12px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.filters label,.fld label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--ink2)}
+.filters label.row{flex-direction:row;align-items:center;gap:8px}
+select,input[type=number],.fld input,.field input{background:var(--paper);color:var(--ink);border:0;border-bottom:2px solid var(--ink);padding:6px 4px;font-size:15px;border-radius:0;min-width:0}
+.fld input,.fld select{width:100%}
+input[type=number]{width:90px}
+.fld input[type=number]{width:100%}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.note{font-size:13px;color:var(--ink2);margin:10px 0 0;max-width:760px}
+.more{margin:14px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.more span{color:var(--ink2)}
+
+.sch-panel{margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px 22px}
+.fld{display:flex;flex-direction:column}
+.presets,.acts{display:flex;flex-wrap:wrap;gap:8px}
+.presets{margin:0 0 20px}
+.out{border:2px solid var(--ink);padding:10px 14px;margin-top:16px;direction:ltr;text-align:left;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.out small{display:block;font:12px var(--f);color:var(--ink2);direction:rtl;text-align:right;margin-bottom:2px}
+.sch-panel .acts{margin-top:14px}
+
+.bar{margin:16px 0;font-size:14px;color:var(--ink2)}
+.bar b{color:var(--ink)}
+.entry{padding:24px 0;border-bottom:1px solid var(--soft)}
+.entry:first-child{border-top:3px solid var(--ink)}
+.entry h2{font:600 22px/1.4 var(--s);margin-bottom:6px}
+.entry h2 a{text-decoration:none}
+.entry h2 a:hover{text-decoration:underline}
+.by{color:var(--ink2);font-size:14px}
+.venue{font:italic 400 15px var(--s);margin-top:2px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 22px;margin:10px 0;font-size:13px}
+.facts span{color:var(--ink2)}
+.facts b{margin-inline-start:5px;color:var(--ink)}
+.abs{font-size:14.5px;color:var(--ink2);line-height:1.85;margin-bottom:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.acts a,.acts button{white-space:nowrap}
+
+.skel{padding:24px 0;border-bottom:1px solid var(--soft)}
+.skel:first-child{border-top:3px solid var(--ink)}
+.skel div{background:var(--soft);margin-bottom:12px;animation:p 1.4s ease-in-out infinite}
+@keyframes p{50%{opacity:.4}}
+.more-wrap{text-align:center;margin:26px 0}
+.msg{border:2px solid var(--ink);padding:26px 22px;line-height:2;margin-top:16px}
+.msg.err{border-inline-start:10px solid var(--ink)}
+.msg button{margin-top:12px}
+
+.src dl{margin-top:44px;border-top:3px solid var(--ink)}
+.src dl div{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:14px 0;border-bottom:1px solid var(--soft)}
+.src dt{font-weight:700;direction:ltr;text-align:left}
+.src dd{color:var(--ink2);font-size:14.5px}
+
+footer{border-top:3px solid var(--ink);padding:22px 20px;text-align:center;font-size:13px;color:var(--ink2)}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:28px 14px;overflow-y:auto}
+.overlay.show{display:flex}
+.modal{background:var(--paper);border:3px solid var(--ink);width:100%;max-width:860px;padding:28px;position:relative}
+.modal .close{position:absolute;top:12px;left:12px}
+.modal h2{font:600 24px/1.4 var(--s);margin:34px 0 10px}
+.m-sec{margin-top:22px;border-top:1px solid var(--ink);padding-top:14px}
+.m-sec h3{font-size:16px;margin-bottom:10px}
+.m-abstract{line-height:1.95;color:var(--ink2)}
+.ref-list{list-style:none;max-height:340px;overflow-y:auto}
+.ref-list li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--soft);font-size:13.5px;line-height:1.75}
+.ref-list .n{min-width:28px;font-weight:700;direction:ltr}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--soft);border-top-color:var(--ink);border-radius:50%;animation:s .8s linear infinite;vertical-align:middle}
+@keyframes s{to{transform:rotate(360deg)}}
+.reader{max-height:65vh;overflow-y:auto;border:1px solid var(--ink);padding:22px;margin-top:12px}
+.reader h4,.reader h5{margin:16px 0 8px;direction:ltr;text-align:left}
+.reader p{direction:ltr;text-align:left;line-height:1.95;color:var(--ink2);margin-bottom:11px;font-size:14.5px}
+.reader .cap{font-style:italic;font-size:13px}
+.settings-note{font-size:13px;color:var(--ink2);line-height:1.9;border:1px solid var(--ink);padding:12px;margin:12px 0}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--ink2)}
+.field input{width:100%;direction:ltr;text-align:left}
+.test{list-style:none;margin-top:10px}
+.test li{border-bottom:1px solid var(--soft);padding:6px 0;font-size:14px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 22px;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+
+@media(max-width:640px){
+  header{padding:12px 16px}.logo span{display:none}
+  main{padding:32px 14px 48px}
+  .search input{font-size:17px;padding:13px 12px}.search button{padding:0 20px;font-size:16px}
+  .src dl div{grid-template-columns:1fr;gap:2px}
+  .modal{padding:20px 14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v2: ألوان + حركة + جوال ===== */
+:root{--ink:#0f1b3d;--ink2:#46557a;--soft:rgba(15,27,61,.14);--line:rgba(15,27,61,.38);--paper:#fff;
+  --acc:#1b5cff;--hot:#ff4f6d;--glass:rgba(255,255,255,.84)}
+[data-theme=dark]{--ink:#eef2ff;--ink2:#aab4d6;--soft:rgba(238,242,255,.16);--line:rgba(238,242,255,.4);--paper:#0b1330;
+  --acc:#7ba0ff;--hot:#ff7a93;--glass:rgba(11,19,48,.8)}
+body{background:#eef3ff}
+[data-theme=dark] body{background:#070c1f}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;will-change:transform}
+.bg i:nth-child(1){background:radial-gradient(circle,#4f8cff 0,transparent 65%);top:-30vmax;right:-20vmax;opacity:.6;animation:d1 20s ease-in-out infinite alternate}
+.bg i:nth-child(2){background:radial-gradient(circle,#ff6f91 0,transparent 65%);bottom:-35vmax;left:-25vmax;opacity:.55;animation:d2 26s ease-in-out infinite alternate}
+.bg i:nth-child(3){background:radial-gradient(circle,#ffc23c 0,transparent 62%);top:25vh;left:20vw;opacity:.42;animation:d3 32s ease-in-out infinite alternate}
+[data-theme=dark] .bg i{opacity:.35}
+@keyframes d1{to{transform:translate(-30vw,28vh) scale(1.2)}}
+@keyframes d2{to{transform:translate(34vw,-26vh) scale(1.15)}}
+@keyframes d3{to{transform:translate(28vw,-22vh) scale(.85)}}
+
+header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--soft);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo svg{color:var(--acc);border-radius:9px}
+.btn{border:1.5px solid var(--line);border-radius:12px;background:var(--glass)}
+.btn:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.solid{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.solid:hover{background:var(--hot);border-color:var(--hot);color:#fff}
+.search{border:0;border-radius:20px;background:var(--glass);padding:6px;box-shadow:0 12px 44px rgba(27,92,255,.22);backdrop-filter:blur(12px)}
+.search:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.search button{background:var(--acc);color:#fff;border-radius:14px;padding:0 30px}
+.tries button{border-bottom-color:var(--acc);color:var(--ink)}
+.tab{border:1.5px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink)}
+.tab:hover{background:var(--glass);border-color:var(--acc)}
+.tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.filters{background:var(--glass);border:1px solid var(--soft);border-radius:18px;padding:12px 18px}
+select,input[type=number],.fld input,.field input{border-bottom-color:var(--line)}
+select:focus,input:focus{border-bottom-color:var(--acc)}
+.out{border:1.5px solid var(--line);border-radius:14px;background:var(--glass)}
+.entry,.skel,.msg{background:var(--glass);border:1px solid var(--soft);border-radius:20px;padding:20px;margin-bottom:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.entry:first-child,.skel:first-child{border-top:1px solid var(--soft)}
+.entry h2 a:hover{color:var(--acc)}
+.msg.err{border-inline-start:6px solid var(--hot)}
+.src dl{border-top:0;background:var(--glass);border-radius:20px;padding:6px 20px}
+.src dl div:last-child{border-bottom:0}
+footer{border-top:1px solid var(--soft);background:var(--glass);padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.modal{background:var(--paper);border:1px solid var(--soft);border-radius:22px}
+.m-sec{border-top-color:var(--soft)}
+.spinner{border-top-color:var(--acc)}
+:focus-visible{outline-color:var(--acc)}
+::selection{background:var(--acc);color:#fff}
+
+@media(max-width:640px){
+  h1{font-size:clamp(28px,9vw,40px)}
+  .lead{font-size:15px;margin-bottom:20px}
+  .search button{padding:0 20px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:28px -14px 12px;padding:0 14px 6px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;min-height:42px}.tab.sch{margin-inline-start:6px}
+  .filters{gap:12px 16px}
+  select,input,.search input{font-size:16px}
+  .entry,.skel,.msg{padding:16px;border-radius:18px}
+  .entry h2{font-size:19px}
+  .hbtns .btn{padding:4px 12px;min-height:38px;font-size:13px}
+  .overlay{padding:10px 0 0}
+  .modal{border-radius:22px 22px 0 0;min-height:calc(100vh - 10px);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  .acts .btn.sm{flex:1 1 auto;justify-content:center}
+}
+@media(pointer:coarse){.btn.sm{min-height:42px}}
+
+/* ===== Refined monochrome night theme ===== */
+:root,[data-theme=dark]{color-scheme:dark;--paper:#0a0a0a;--ink:#f5f5f5;--ink2:#a3a3a3;--soft:rgba(255,255,255,.11);--line:rgba(255,255,255,.22);--acc:#f5f5f5;--hot:#d4d4d4;--glass:rgba(18,18,18,.78)}
+html{background:#080808;scroll-behavior:smooth}
+body,[data-theme=dark] body{background:#080808;color:var(--ink)}
+.bg{z-index:-1;background:radial-gradient(ellipse at center,rgba(255,255,255,.025),transparent 65%)}
+.bg i{width:60vmax;height:60vmax;filter:blur(8px)}
+.bg i:nth-child(1){background:radial-gradient(circle,rgba(255,255,255,.09),transparent 68%);top:-24vmax;right:-20vmax;opacity:.65;animation:driftRight 30s ease-in-out infinite alternate}
+.bg i:nth-child(2){background:radial-gradient(circle,rgba(170,170,170,.075),transparent 68%);bottom:-30vmax;left:-22vmax;opacity:.65;animation:driftLeft 34s ease-in-out infinite alternate}
+.bg i:nth-child(3){background:radial-gradient(circle,rgba(255,255,255,.045),transparent 68%);top:25vh;left:20vw;opacity:.55;animation:driftRight 42s ease-in-out infinite alternate-reverse}
+@keyframes driftRight{from{transform:translateX(-12vw) translateY(4vh) scale(.92)}to{transform:translateX(28vw) translateY(-8vh) scale(1.12)}}
+@keyframes driftLeft{from{transform:translateX(14vw) translateY(-4vh) scale(1.06)}to{transform:translateX(-26vw) translateY(8vh) scale(.92)}}
+header{border-bottom:1px solid var(--soft);background:rgba(8,8,8,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.logo svg{color:#f5f5f5;background:#f5f5f5;border-radius:10px}
+main{max-width:1080px;padding-top:clamp(44px,8vh,88px)}
+h1{letter-spacing:-.035em}
+.lead{color:#aaa;max-width:680px}
+.btn,.tab{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);transition:background .2s,border-color .2s,transform .2s,color .2s}
+.btn:hover,.tab:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.48);color:#fff;transform:translateY(-1px)}
+.btn.solid,.tab.active{background:#f2f2f2;border-color:#f2f2f2;color:#090909}
+.btn.solid:hover,.tab.active:hover{background:#d8d8d8;border-color:#d8d8d8;color:#090909}
+.search{border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(255,255,255,.055);padding:5px;box-shadow:0 18px 55px rgba(0,0,0,.38);backdrop-filter:blur(14px)}
+.search:focus-within{outline:2px solid rgba(255,255,255,.42)}
+.search input{color:#fff}.search input::placeholder{color:#888}
+.search button{background:#f2f2f2;color:#080808;border-radius:11px;transition:background .2s}
+.search button:hover{background:#d8d8d8}
+.tries button{border-bottom-color:#aaa;color:#ddd}.tries button:hover{color:#fff;border-bottom-color:#fff}
+.tab{color:#ddd}.tab.sch{margin-inline-start:12px}
+.filters{background:rgba(255,255,255,.035);border:1px solid var(--soft);border-radius:16px;padding:16px 18px}
+.filters label,.fld label{color:#aaa}
+select,input[type=number],.fld input,.field input,.fld select{background:#111;color:#f5f5f5;border-bottom-color:#555;border-radius:7px 7px 0 0}
+select:focus,input:focus{border-bottom-color:#eee}
+input[type=checkbox]{accent-color:#eee}
+.out{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035)}
+.entry,.skel,.msg{background:rgba(18,18,18,.78);border:1px solid var(--soft);border-radius:16px;padding:22px;margin-bottom:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.entry:first-child,.skel:first-child{border-top:1px solid var(--soft)}
+.entry h2{font-family:var(--f);font-weight:600;letter-spacing:-.015em}.entry h2 a:hover{color:#d4d4d4}
+.abs,.by,.facts span,.venue{color:#aaa}
+.msg.err{border-inline-start:5px solid #eee}
+.src dl{border:1px solid var(--soft);background:rgba(18,18,18,.72);border-radius:16px;padding:8px 20px}
+.src dl div:last-child{border-bottom:0}
+footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999}
+.modal{background:#111;border:1px solid var(--soft);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.overlay{background:rgba(0,0,0,.78);backdrop-filter:blur(7px)}
+.m-sec{border-top-color:var(--soft)}
+.reader,.settings-note{background:#0b0b0b;border-color:var(--soft)}
+.reader p{color:#bbb}
+.spinner{border-top-color:#eee}
+:focus-visible{outline-color:#fff}
+::selection{background:#eee;color:#080808}
+#toast{background:#f2f2f2;color:#080808;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+@media(max-width:640px){main{padding-top:42px}.entry,.skel,.msg{padding:16px;border-radius:14px}.filters{padding:14px}.search{border-radius:14px}.search button{border-radius:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bg i{animation:none!important}}
+
+
+/* About panel + compact-header refinement */
+.hbtns{align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.about-modal{max-width:460px;text-align:center;padding:34px 30px 28px}
+.about-modal .close{top:14px;left:14px}
+.about-mark{width:66px;height:66px;margin:8px auto 14px;border:1px solid rgba(255,255,255,.2);border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#222,#111);color:#fff;font-size:32px;font-weight:700;box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 35px rgba(0,0,0,.3)}
+.about-eyebrow{font-size:12px;color:#999;letter-spacing:.08em}
+.about-modal h2{font-family:var(--f);font-weight:700;font-size:27px;margin:2px 0 8px}
+.about-intro{font-size:14px;color:#aaa;margin:0 auto 22px;max-width:310px}
+.social-links{display:grid;gap:10px;text-align:right}
+.social-link{display:flex;align-items:center;gap:13px;min-height:68px;padding:11px 14px;border:1px solid var(--soft);border-radius:14px;background:rgba(255,255,255,.035);text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
+.social-link:hover{transform:translateY(-2px);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.34)}
+.social-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#f5f5f5;flex:none}
+.social-icon svg{width:22px;height:22px}
+.social-copy{display:flex;flex:1;flex-direction:column;line-height:1.5}
+.social-copy strong{font-size:14px;color:#f5f5f5}
+.social-copy small{font-size:12px;color:#999}
+.social-arrow{font-size:18px;color:#999;direction:ltr}
+@media(max-width:640px){header{gap:8px}.hbtns{gap:6px}.hbtns .btn{padding:4px 10px;min-height:38px;font-size:13px}.about-modal{padding:30px 18px 22px}.about-modal .close{top:10px;left:10px}}
+@media(max-width:360px){header{padding-inline:10px}.logo{gap:8px}.logo svg{width:30px;height:30px}.logo b{font-size:24px}.hbtns{gap:5px}.hbtns .btn{padding-inline:8px;font-size:12px}}
+
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="currentColor"/><circle cx="28" cy="28" r="12" fill="none" stroke="var(--paper)" stroke-width="5"/><path d="M37 37l13 13" stroke="var(--paper)" stroke-width="6"/></svg>
+    <b>s2a22</b><span>محرك بحث الأبحاث العلمية</span>
+  </div>
+  <div class="hbtns">
+    <button class="btn" id="aboutBtn" type="button" aria-haspopup="dialog" aria-controls="aboutOverlay">حول</button>
+    <button class="btn" id="settingsBtn" type="button">الإعدادات</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h1>ابحث في الأبحاث العلمية</h1>
+    <p class="lead">اكتب عنوان البحث أو موضوعه، وتظهر لك الملخصات والمؤلفون والمراجع وروابط PDF المجانية. وللتضييق الدقيق استخدم تبويب Google Scholar.</p>
+    <form class="search" id="searchForm" role="search">
+      <input id="q" type="text" placeholder="عنوان البحث، مثال: Deep Learning in Medical Diagnosis" aria-label="عنوان البحث" autocomplete="off" dir="auto">
+      <button id="searchBtn" type="submit">بحث</button>
+    </form>
+    <div class="tries" id="chips">
+      <span>أمثلة:</span>
+      <button type="button" class="chip">Deep Learning</button>
+      <button type="button" class="chip">Attention Is All You Need</button>
+      <button type="button" class="chip">Climate Change</button>
+      <button type="button" class="chip">Renewable Energy</button>
+      <button type="button" class="chip">Cybersecurity</button>
+    </div>
+  </section>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="filters" id="filters">
+    <label>الترتيب
+      <select id="sortSel">
+        <option value="relevance">الأكثر صلة</option>
+        <option value="citations">الأكثر استشهاداً</option>
+        <option value="date">الأحدث</option>
+      </select>
+    </label>
+    <label>من سنة <input type="number" id="yearFrom" min="1900" max="2027" placeholder="2018"></label>
+    <label>إلى سنة <input type="number" id="yearTo" min="1900" max="2027" placeholder="2026"></label>
+    <label class="row"><input type="checkbox" id="oaOnly"> وصول حر (PDF مجاني) فقط</label>
+  </div>
+  <p class="note" id="srcDesc"></p>
+
+  <section class="sch-panel" id="schPanel" hidden>
+    <div class="presets" id="presets">
+      <button class="btn sm" type="button" data-p="title">العنوان فقط</button>
+      <button class="btn sm" type="button" data-p="exact">عبارة مطابقة</button>
+      <button class="btn sm" type="button" data-p="recent">آخر 5 سنوات</button>
+      <button class="btn sm" type="button" data-p="newest">الأحدث أولاً</button>
+      <button class="btn sm" type="button" data-p="arabic">بالعربية فقط</button>
+      <button class="btn sm exp" type="button" data-p="pdf">PDF (تجريبي)</button>
+      <button class="btn sm exp" type="button" data-p="edu">مواقع .edu (تجريبي)</button>
+    </div>
+    <div class="grid">
+      <div class="fld"><label for="sAll">كل الكلمات</label><input id="sAll" dir="auto"></div>
+      <div class="fld"><label for="sExact">عبارة مطابقة تماماً</label><input id="sExact" dir="auto"></div>
+      <div class="fld"><label for="sAny">أي من الكلمات (OR)</label><input id="sAny" dir="auto"></div>
+      <div class="fld"><label for="sNone">استبعاد كلمات</label><input id="sNone" dir="auto"></div>
+      <div class="fld"><label for="sAuthor">المؤلف</label><input id="sAuthor" dir="auto"></div>
+      <div class="fld"><label for="sPub">المجلة أو المصدر</label><input id="sPub" dir="auto"></div>
+      <div class="fld"><label for="sWhere">مكان الكلمات</label><select id="sWhere"><option value="any">في أي مكان بالمقال</option><option value="title">في العنوان فقط</option></select></div>
+      <div class="fld"><label for="sFrom">من سنة</label><input id="sFrom" type="number" min="1900" max="2027"></div>
+      <div class="fld"><label for="sTo">إلى سنة</label><input id="sTo" type="number" min="1900" max="2027"></div>
+      <div class="fld"><label for="sSort">الترتيب</label><select id="sSort"><option value="relevance">الأكثر صلة</option><option value="date">الأحدث (يلغي نطاق السنوات)</option></select></div>
+      <div class="fld"><label for="sLang">اللغة</label><select id="sLang"><option value="">أي لغة</option><option value="lang_ar">العربية</option><option value="lang_en">الإنجليزية</option></select></div>
+    </div>
+    <div class="out"><small>صيغة بحث مكافئة تقريباً (تُلصق في مربع Scholar)</small><span id="schSyntax"></span></div>
+    <div class="out"><small>الرابط</small><span id="schUrl"></span></div>
+    <div class="acts">
+      <button class="btn solid" id="schGo" type="button">ابحث في Google Scholar</button>
+      <button class="btn" id="schCopy" type="button">نسخ الرابط</button>
+      <button class="btn" id="schReset" type="button">مسح الحقول</button>
+    </div>
+    <p class="note">لا يوفّر Google Scholar واجهة (API) رسمية لعرض نتائجه داخل موقع آخر، لذلك يفتح البحث في تبويب جديد. الأزرار ذات الإطار المتقطع تجريبية: Google لا يوثّق هذه الصيغ في Scholar وقد يتجاهلها.</p>
+  </section>
+
+  <p class="more" id="moreEngines" hidden></p>
+  <div class="bar" id="statusBar" hidden></div>
+  <section id="results"></section>
+  <div class="more-wrap" id="loadWrap" hidden><button class="btn" id="loadMore" type="button">تحميل المزيد</button></div>
+
+  <section class="src" id="emptyState"><dl id="srcList"></dl></section>
+</main>
+
+<footer>
+  <div>© 2026 s2a22</div>
+  <div>المصادر: OpenAlex، Crossref، Europe PMC، DOAJ، Semantic Scholar، Zenodo، HAL. للأغراض البحثية والتعليمية.</div>
+</footer>
+
+<div class="overlay" id="detailOverlay">
+  <div class="modal" id="detailModal">
+    <button class="btn sm close" id="detailClose" type="button">إغلاق</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="settingsOverlay">
+  <div class="modal" style="max-width:560px">
+    <button class="btn sm close" id="settingsClose" type="button">إغلاق</button>
+    <h2>الإعدادات</h2>
+    <div class="settings-note">
+      هنا يمكنك تفعيل بحث Google داخل الموقع اختيارياً عبر Google Custom Search API — حصته المجانية <b>100 بحث يومياً</b>.
+      أنشئ مفتاحاً مجانياً من <a href="https://developers.google.com/custom-search/v1/introduction" target="_blank" rel="noopener">Google Custom Search</a> ومحرك بحث من <a href="https://programmablesearchengine.google.com/" target="_blank" rel="noopener">Programmable Search Engine</a> (فعّل خيار "Search the entire web").
+    </div>
+    <div class="field"><label>Google API Key (اختياري)</label><input id="setGKey" type="text" placeholder="AIza..."></div>
+    <div class="field"><label>Google Search Engine ID — cx (اختياري)</label><input id="setGCx" type="text" placeholder="a1b2c3d4e5f6g7h8i"></div>
+    <div class="field"><label>بريدك الإلكتروني (اختياري — يسرّع OpenAlex وCrossref)</label><input id="setEmail" type="email" placeholder="you@example.com"></div>
+    <button class="btn solid" id="saveSettings" type="button" style="width:100%">حفظ</button>
+    <div class="m-sec">
+      <h3>فحص المصادر</h3>
+      <p class="note" style="margin:0 0 10px">يجرّب كل مصدر من متصفحك الآن ويعرض هل يعمل.</p>
+      <button class="btn" id="testBtn" type="button">ابدأ الفحص</button>
+      <ul class="test" id="testList"></ul>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="aboutOverlay">
+  <section class="modal about-modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" aria-describedby="aboutIntro">
+    <button class="btn sm close" id="aboutClose" type="button" aria-label="إغلاق نافذة حول">إغلاق</button>
+    <div class="about-mark" aria-hidden="true">ع</div>
+    <p class="about-eyebrow">نبذة عن صاحب الموقع</p>
+    <h2 id="aboutTitle">عبد المعين علي جمعة ابوسنينة</h2>
+    <p class="about-intro" id="aboutIntro">أهلاً بك! يسعدني تواصلك ومتابعتي عبر حساباتي.</p>
+    <div class="social-links">
+      <a class="social-link" href="https://www.instagram.com/s2a2222/" target="_blank" rel="noopener noreferrer" aria-label="زيارة حساب Instagram: @s2a2222">
+        <span class="social-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.7" r="1.2" fill="currentColor"/></svg></span>
+        <span class="social-copy"><strong>Instagram</strong><small dir="ltr">@s2a2222</small></span>
+        <span class="social-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="social-link" href="https://t.me/s2a22" target="_blank" rel="noopener noreferrer" aria-label="زيارة حساب Telegram: @s2a22">
+        <span class="social-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 4.4 18.5 20c-.24 1.1-.88 1.37-1.78.85l-4.92-3.63-2.38 2.29c-.26.26-.48.48-.98.48l.35-5.01 9.12-8.24c.4-.35-.09-.55-.62-.2L6.02 13.5l-4.78-1.5c-1.04-.32-1.06-1.04.22-1.55L20.17 3.1c.86-.32 1.61.21 1.53 1.3Z"/></svg></span>
+        <span class="social-copy"><strong>Telegram</strong><small dir="ltr">@s2a22</small></span>
+        <span class="social-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= s2a22 — free academic search engine =================
+   Sources (all free, CORS-enabled, no key required):
+   - OpenAlex      https://api.openalex.org          (250M+ works, refs, OA links)
+   - Crossref      https://api.crossref.org          (DOI metadata + references)
+   - Europe PMC    https://www.ebi.ac.uk/europepmc   (biomedical + full text XML)
+   - DOAJ          https://doaj.org/api              (open access journals)
+   - Semantic Scholar https://api.semanticscholar.org (shared free pool, may 429)
+   Optional: Google Custom Search JSON API (user key, 100 free queries/day)
+   ====================================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stripTags = s => String(s ?? "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+const fmt = n => (typeof n === "number" ? n.toLocaleString("en-US") : n);
+const PER_PAGE = 25;
+
+let settings = {};
+try { settings = JSON.parse(localStorage.getItem("s2a22_settings") || "{}"); } catch(e){ settings = {}; }
+
+const state = {
+  source: "openalex", query: "", items: [], total: 0,
+  page: 1, offset: 0, cursor: "*", loading: false, searched: false,
+  controller: null
+};
+
+/* ---------------- Sources config ---------------- */
+const SOURCES = {
+  openalex: {
+    label: "OpenAlex", icon: "",
+    desc: "المصدر الأشمل: أكثر من 250 مليون بحث علمي مع الملخصات والمراجع وروابط PDF المجانية، وهو خيار شامل للبحث العلمي."
+  },
+  crossref: {
+    label: "Crossref", icon: "",
+    desc: "السجل الرسمي لأكثر من 150 مليون معرف DOI: بيانات النشر الرسمية وقائمة المراجع كاملة."
+  },
+  epmc: {
+    label: "Europe PMC", icon: "",
+    desc: "مصدر للأبحاث الطبية والحيوية يضم ملايين النصوص الكاملة المفتوحة، ويمكنك قراءة البحث كاملاً داخل الموقع."
+  },
+  doaj: {
+    label: "DOAJ", icon: "",
+    desc: "دليل المجلات مفتوحة الوصول: النتائج هنا مجانية القراءة والتحميل."
+  },
+  s2: {
+    label: "Semantic Scholar", icon: "",
+    desc: "محرك بحث علمي مدعوم بالذكاء الاصطناعي، يساعدك في العثور على الأبحاث ذات الصلة."
+  },
+  zenodo: {
+    label: "Zenodo", icon: "",
+    desc: "مستودع مفتوح يديره CERN، يضم أبحاثاً ومسودات ورسائل جامعية وتقارير يرفعها الباحثون."
+  },
+  hal: {
+    label: "HAL", icon: "",
+    desc: "الأرشيف المفتوح الفرنسي: أبحاث وأطروحات من مؤسسات فرنسية وأوروبية، وبعضها متاح بنص كامل."
+  },
+  google: {
+    label: "Google", icon: "",
+    desc: "بحث Google داخل الموقع عبر خدمة Custom Search API."
+  },
+  scholar: {
+    label: "Google Scholar", icon: "",
+    desc: "بحث متقدم بأدوات Google Scholar حسب المؤلف أو المجلة أو العنوان أو السنة أو اللغة."
+  }
+};
+
+/* ---------------- Tabs ---------------- */
+function renderTabs(){
+  const t = $("tabs"); t.innerHTML = "";
+  for (const [key, s] of Object.entries(SOURCES)){
+    if (key === "google" && !(settings.gkey && settings.gcx)) continue;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tab" + (key === "scholar" ? " sch" : "") + (state.source === key ? " active" : "");
+    b.textContent = s.label; b.title = s.desc;
+    b.setAttribute("aria-pressed", state.source === key);
+    b.onclick = () => {
+      state.source = key; renderTabs(); showMode();
+      if (key === "scholar") schSync($("q").value.trim());
+      else if (state.query) doSearch(state.query, true);
+    };
+    t.appendChild(b);
+  }
+  $("srcDesc").textContent = SOURCES[state.source].desc;
+}
+function renderSrcList(){
+  $("srcList").innerHTML = Object.entries(SOURCES).filter(([k]) => k !== "google")
+    .map(([k, s]) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.desc)}</dd></div>`).join("");
+}
+function showMode(){
+  const sch = state.source === "scholar";
+  $("schPanel").hidden = !sch; $("filters").hidden = sch;
+  if (sch){ $("results").innerHTML = ""; $("statusBar").hidden = true; $("loadWrap").hidden = true; $("emptyState").hidden = true; }
+  else $("emptyState").hidden = state.searched;
+}
+
+/* ---------------- Helpers ---------------- */
+function toast(msg, ms=2600){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), ms);
+}
+function getFilters(){
+  return {
+    sort: $("sortSel").value,
+    from: parseInt($("yearFrom").value) || null,
+    to: parseInt($("yearTo").value) || null,
+    oa: $("oaOnly").checked
+  };
+}
+function mailto(){ return settings.email ? "&mailto=" + encodeURIComponent(settings.email) : ""; }
+async function fetchJSON(url, signal){
+  // automatic retry with backoff on rate-limit / transient server errors
+  for (let attempt = 0; ; attempt++){
+    const r = await fetch(url, { signal });
+    if (r.ok) return r.json();
+    if ((r.status === 429 || r.status >= 500) && attempt < 2){
+      await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
+      continue;
+    }
+    if (r.status === 429) throw new Error("RATE_LIMIT");
+    throw new Error("HTTP " + r.status);
+  }
+}
+function abstractFromInverted(inv){
+  if (!inv) return "";
+  const pos = [];
+  for (const [w, ps] of Object.entries(inv)) for (const p of ps) pos[p] = w;
+  return pos.join(" ");
+}
+function scholarLink(title){ return "https://scholar.google.com/scholar?q=" + encodeURIComponent(title); }
+function doiUrl(doi){ return doi ? "https://doi.org/" + doi.replace(/^https?:\/\/doi\.org\//,"") : null; }
+
+/* ---------------- Source adapters ---------------- */
+async function searchOpenAlex(q, f, signal){
+  const filters = [];
+  if (f.from) filters.push("from_publication_date:" + f.from + "-01-01");
+  if (f.to) filters.push("to_publication_date:" + f.to + "-12-31");
+  if (f.oa) filters.push("open_access.is_oa:true");
+  let url = "https://api.openalex.org/works?search=" + encodeURIComponent(q)
+    + "&per-page=" + PER_PAGE + "&page=" + state.page
+    + "&select=id,doi,display_name,publication_year,authorships,primary_location,best_oa_location,open_access,cited_by_count,abstract_inverted_index,referenced_works,type"
+    + mailto();
+  if (filters.length) url += "&filter=" + encodeURIComponent(filters.join(","));
+  if (f.sort === "citations") url += "&sort=cited_by_count:desc";
+  else if (f.sort === "date") url += "&sort=publication_date:desc";
+  const d = await fetchJSON(url, signal);
+  const items = (d.results || []).map(w => ({
+    src: "openalex",
+    id: (w.id || "").split("/").pop(),
+    title: w.display_name || "بدون عنوان",
+    authors: (w.authorships || []).map(a => a.author && a.author.display_name).filter(Boolean),
+    year: w.publication_year,
+    venue: w.primary_location && w.primary_location.source && w.primary_location.source.display_name,
+    type: w.type,
+    doi: w.doi ? w.doi.replace("https://doi.org/","") : null,
+    url: doiUrl(w.doi) || (w.primary_location && w.primary_location.landing_page_url) || w.id,
+    pdf: (w.best_oa_location && w.best_oa_location.pdf_url) || (w.primary_location && w.primary_location.pdf_url) || null,
+    oa: !!(w.open_access && w.open_access.is_oa),
+    oaUrl: w.open_access && w.open_access.oa_url,
+    cited: w.cited_by_count,
+    abstract: abstractFromInverted(w.abstract_inverted_index),
+    refs: w.referenced_works || []
+  }));
+  return { total: d.meta ? d.meta.count : items.length, items };
+}
+
+async function searchCrossref(q, f, signal){
+  let url = "https://api.crossref.org/works?query=" + encodeURIComponent(q)
+    + "&rows=" + PER_PAGE + "&offset=" + state.offset
+    + "&select=DOI,title,author,published,issued,container-title,abstract,link,is-referenced-by-count,type"
+    + mailto();
+  const filters = [];
+  if (f.from) filters.push("from-pub-date:" + f.from);
+  if (f.to) filters.push("until-pub-date:" + f.to);
+  if (filters.length) url += "&filter=" + encodeURIComponent(filters.join(","));
+  if (f.sort === "citations") url += "&sort=is-referenced-by-count&order=desc";
+  else if (f.sort === "date") url += "&sort=published&order=desc";
+  const d = await fetchJSON(url, signal);
+  const items = (d.message.items || []).map(it => {
+    const pdfLink = (it.link || []).find(l => l["content-type"] === "application/pdf");
+    return {
+      src: "crossref",
+      id: it.DOI,
+      title: (it.title && it.title[0]) || "بدون عنوان",
+      authors: (it.author || []).map(a => [a.given, a.family].filter(Boolean).join(" ")),
+      year: (it.published && it.published["date-parts"] && it.published["date-parts"][0] && it.published["date-parts"][0][0])
+         || (it.issued && it.issued["date-parts"] && it.issued["date-parts"][0] && it.issued["date-parts"][0][0]),
+      venue: it["container-title"] && it["container-title"][0],
+      type: it.type,
+      doi: it.DOI,
+      url: doiUrl(it.DOI),
+      pdf: pdfLink ? pdfLink.URL : null,
+      oa: false,
+      cited: it["is-referenced-by-count"],
+      abstract: stripTags(it.abstract),
+      refs: null
+    };
+  });
+  return { total: d.message["total-results"] || items.length, items };
+}
+
+async function searchEPMC(q, f, signal){
+  let query = "(" + q + ")";
+  if (f.oa) query += " AND OPEN_ACCESS:Y";
+  if (f.from || f.to) query += " AND FIRST_PDATE:[" + (f.from || 1900) + "-01-01 TO " + (f.to || 2027) + "-12-31]";
+  let url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=" + encodeURIComponent(query)
+    + "&format=json&pageSize=" + PER_PAGE + "&resultType=core&cursorMark=" + encodeURIComponent(state.cursor);
+  if (f.sort === "citations") url += "&sort=" + encodeURIComponent("CITED desc");
+  else if (f.sort === "date") url += "&sort=" + encodeURIComponent("P_PDATE_D desc");
+  const d = await fetchJSON(url, signal);
+  state.nextCursor = d.nextCursorMark || null;
+  const items = (d.resultList && d.resultList.result || []).map(r => {
+    const urls = (r.fullTextUrlList && r.fullTextUrlList.fullTextUrl) || [];
+    const pdfU = urls.find(u => u.documentStyle === "pdf" && u.availabilityCode === "OA") || urls.find(u => u.documentStyle === "pdf");
+    return {
+      src: "epmc",
+      id: r.id,
+      title: stripTags(r.title) || "بدون عنوان",
+      authors: (r.authorList && r.authorList.author || []).map(a => a.fullName || [a.firstName, a.lastName].filter(Boolean).join(" ")).filter(Boolean),
+      year: r.pubYear ? parseInt(r.pubYear) : null,
+      venue: r.journalInfo && r.journalInfo.journal && r.journalInfo.journal.title,
+      type: "article",
+      doi: r.doi || null,
+      url: doiUrl(r.doi) || (r.pmcid ? "https://europepmc.org/article/PMC/" + r.pmcid : "https://europepmc.org/article/MED/" + r.id),
+      pdf: pdfU ? pdfU.url : null,
+      oa: r.isOpenAccess === "Y",
+      cited: r.citedByCount,
+      abstract: stripTags(r.abstractText),
+      pmcid: r.pmcid || null,
+      pmid: r.pmid || null,
+      refs: null
+    };
+  });
+  return { total: d.hitCount || items.length, items };
+}
+
+async function searchDOAJ(q, f, signal){
+  let query = q;
+  if (f.from || f.to) query += " AND bibjson.year:[" + (f.from || 1900) + " TO " + (f.to || 2027) + "]";
+  const url = "https://doaj.org/api/search/articles/" + encodeURIComponent(query) + "?pageSize=" + PER_PAGE + "&page=" + state.page;
+  const d = await fetchJSON(url, signal);
+  const items = (d.results || []).map(r => {
+    const b = r.bibjson || {};
+    const doiEntry = (b.identifier || []).find(i => i.type === "doi");
+    const ft = (b.link || []).find(l => l.type === "fulltext") || (b.link || [])[0];
+    return {
+      src: "doaj",
+      id: r.id,
+      title: b.title || "بدون عنوان",
+      authors: (b.author || []).map(a => a.name).filter(Boolean),
+      year: b.year ? parseInt(b.year) : null,
+      venue: b.journal && b.journal.title,
+      type: "article",
+      doi: doiEntry ? doiEntry.id : null,
+      url: (ft && ft.url) || doiUrl(doiEntry && doiEntry.id),
+      pdf: null,
+      oa: true,
+      cited: null,
+      abstract: b.abstract || "",
+      keywords: b.keywords || [],
+      refs: null
+    };
+  });
+  return { total: d.total || items.length, items };
+}
+
+async function searchS2(q, f, signal){
+  let url = "https://api.semanticscholar.org/graph/v1/paper/search?query=" + encodeURIComponent(q)
+    + "&limit=" + PER_PAGE + "&offset=" + state.offset
+    + "&fields=title,year,authors,externalIds,openAccessPdf,abstract,citationCount,venue,url";
+  if (f.from || f.to) url += "&year=" + (f.from || "") + "-" + (f.to || "");
+  if (f.oa) url += "&openAccessPdf";
+  const d = await fetchJSON(url, signal);
+  const items = (d.data || []).map(p => ({
+    src: "s2",
+    id: p.paperId,
+    title: p.title || "بدون عنوان",
+    authors: (p.authors || []).map(a => a.name).filter(Boolean),
+    year: p.year,
+    venue: p.venue,
+    type: "paper",
+    doi: p.externalIds && p.externalIds.DOI,
+    url: p.url || doiUrl(p.externalIds && p.externalIds.DOI),
+    pdf: p.openAccessPdf && p.openAccessPdf.url,
+    oa: !!(p.openAccessPdf && p.openAccessPdf.url),
+    cited: p.citationCount,
+    abstract: p.abstract || "",
+    refs: null
+  }));
+  return { total: d.total || items.length, items };
+}
+
+async function searchGoogle(q, f, signal){
+  const start = state.offset + 1;
+  const url = "https://www.googleapis.com/customsearch/v1?key=" + encodeURIComponent(settings.gkey)
+    + "&cx=" + encodeURIComponent(settings.gcx)
+    + "&q=" + encodeURIComponent(q) + "&num=10&start=" + start;
+  const r = await fetch(url, { signal });
+  const d = await r.json();
+  if (d.error) throw new Error(d.error.message || "Google API error");
+  const items = (d.items || []).map(it => ({
+    src: "google",
+    id: it.link,
+    title: it.title,
+    authors: [],
+    year: null,
+    venue: it.displayLink,
+    type: "web",
+    doi: null,
+    url: it.link,
+    pdf: (it.pagemap && it.pagemap.metatags && it.pagemap.metatags[0] && it.pagemap.metatags[0]["citation_pdf_url"]) || (it.fileFormat === "application/pdf" ? it.link : null),
+    oa: false,
+    cited: null,
+    abstract: it.snippet || "",
+    refs: null
+  }));
+  const total = d.searchInformation ? parseInt(d.searchInformation.totalResults) : items.length;
+  return { total: Math.min(total, 100), items };
+}
+
+async function searchZenodo(q, f, signal){
+  let qq = q;
+  if (f.from || f.to) qq = "(" + q + ") AND publication_date:[" + (f.from || 1900) + "-01-01 TO " + (f.to || 2100) + "-12-31]";
+  const url = "https://zenodo.org/api/records?q=" + encodeURIComponent(qq) + "&size=" + PER_PAGE + "&page=" + state.page
+    + "&type=publication" + (f.oa ? "&access_right=open" : "") + (f.sort === "date" ? "&sort=mostrecent" : "&sort=bestmatch");
+  const d = await fetchJSON(url, signal);
+  const items = ((d.hits && d.hits.hits) || []).map(h => {
+    const m = h.metadata || {}, rt = m.resource_type || {};
+    const pf = (Array.isArray(h.files) ? h.files : []).find(x => /\.pdf$/i.test(x.key || x.filename || ""));
+    return {
+      src: "zenodo", id: String(h.id), title: m.title || h.title || "بدون عنوان",
+      authors: (m.creators || []).map(c => c.name).filter(Boolean),
+      year: m.publication_date ? parseInt(m.publication_date) : null,
+      venue: m.journal_title || null, type: rt.subtype || rt.type || "record",
+      doi: h.doi || m.doi || null,
+      url: (h.links && (h.links.html || h.links.self_html)) || doiUrl(h.doi || m.doi),
+      pdf: pf && pf.links ? (pf.links.self || pf.links.download) : null,
+      oa: m.access_right === "open", cited: null, abstract: stripTags(m.description),
+      keywords: m.keywords || [], refs: null
+    };
+  });
+  const t = d.hits && d.hits.total;
+  return { total: (t && t.value) ?? t ?? items.length, items };
+}
+
+async function searchHAL(q, f, signal){
+  const fq = [];
+  if (f.from || f.to) fq.push("publicationDateY_i:[" + (f.from || "*") + " TO " + (f.to || "*") + "]");
+  if (f.oa) fq.push("openAccess_bool:true");
+  const url = "https://api.archives-ouvertes.fr/search/?q=" + encodeURIComponent(q.replace(/[:\[\]{}()^~!\\\/]/g, " "))
+    + "&wt=json&rows=" + PER_PAGE + "&start=" + state.offset
+    + "&fl=halId_s,title_s,authFullName_s,abstract_s,doiId_s,publicationDateY_i,fileMain_s,uri_s,journalTitle_s,docType_s,openAccess_bool"
+    + fq.map(x => "&fq=" + encodeURIComponent(x)).join("")
+    + (f.sort === "date" ? "&sort=" + encodeURIComponent("producedDateY_i desc") : "");
+  const d = await fetchJSON(url, signal);
+  const one = v => Array.isArray(v) ? v[0] : v;
+  const r = d.response || {};
+  const items = (r.docs || []).map(x => ({
+    src: "hal", id: x.halId_s, title: one(x.title_s) || "بدون عنوان", authors: [].concat(x.authFullName_s || []),
+    year: x.publicationDateY_i, venue: one(x.journalTitle_s), type: x.docType_s, doi: one(x.doiId_s) || null,
+    url: x.uri_s, pdf: x.fileMain_s || null, oa: !!x.openAccess_bool, cited: null,
+    abstract: one(x.abstract_s) || "", refs: null
+  }));
+  return { total: r.numFound || items.length, items };
+}
+
+const ADAPTERS = { openalex: searchOpenAlex, crossref: searchCrossref, epmc: searchEPMC, doaj: searchDOAJ, s2: searchS2, zenodo: searchZenodo, hal: searchHAL, google: searchGoogle };
+
+/* ---------------- Search flow ---------------- */
+async function doSearch(q, reset){
+  q = (q || "").trim();
+  if (!q) { toast("اكتب عنوان البحث أولاً "); return; }
+  if (state.source === "scholar"){
+    state.query = q; $("q").value = q; schSync(q); updateMore(q);
+    try { history.replaceState(null, "", "#" + encodeURIComponent(q)); } catch(e){}
+    window.open(schBuild(), "_blank", "noopener"); return;
+  }
+  if (state.controller) state.controller.abort();
+  state.controller = new AbortController();
+  const signal = state.controller.signal;
+
+  if (reset){
+    state.query = q; state.items = []; state.total = 0;
+    state.page = 1; state.offset = 0; state.cursor = "*"; state.nextCursor = null;
+    try { history.replaceState(null, "", "#" + encodeURIComponent(q)); } catch(e){}
+  }
+  state.loading = true; state.searched = true;
+  $("emptyState").hidden = true;
+  $("searchBtn").disabled = true;
+  $("loadWrap").hidden = true;
+  updateMore(q);
+  $("statusBar").hidden = false;
+  $("statusBar").innerHTML = `<span class="spinner"></span> جارٍ البحث في <b>${esc(SOURCES[state.source].label)}</b> عن «${esc(q)}»…`;
+  if (reset) $("results").innerHTML = skeletons(4);
+
+  const t0 = performance.now();
+  try {
+    const res = await ADAPTERS[state.source](q, getFilters(), signal);
+    const secs = ((performance.now() - t0) / 1000).toFixed(2);
+    state.items = reset ? res.items : state.items.concat(res.items);
+    state.total = res.total;
+    renderResults();
+    $("statusBar").innerHTML =
+      `<b>${esc(SOURCES[state.source].label)}</b>: ` +
+      `تم العثور على <b>${fmt(state.total)}</b> نتيجة عن «${esc(q)}» — عُرض ${state.items.length} (${secs} ثانية)`;
+    const canMore = state.items.length < state.total && state.items.length > 0 && moreAllowed();
+    $("loadWrap").hidden = !canMore;
+  } catch(err){
+    if (err.name === "AbortError") return;
+    let msg;
+    if (String(err.message) === "RATE_LIMIT"){
+      msg = state.source === "s2"
+        ? "مصدر Semantic Scholar مشغول حالياً. جرّب مرة أخرى بعد قليل."
+        : "تم تجاوز الحد المجاني مؤقتاً لهذا المصدر. انتظر قليلاً ثم أعد المحاولة.";
+    } else if (state.source === "google"){
+      msg = "تعذّر البحث عبر Google: " + esc(err.message) + " — تحقّق من إعدادات Google في الإعدادات.";
+    } else {
+      msg = "تعذّر الاتصال بالمصدر (" + esc(err.message) + "). تحقق من الإنترنت وأعد المحاولة.";
+    }
+    if (reset) $("results").innerHTML = `<div class="msg err"><b>عذراً!</b><br>${msg}<br><button class="btn" onclick="doSearch(state.query,true)">إعادة المحاولة</button></div>`;
+    else toast("تعذّر تحميل المزيد — أعد المحاولة");
+    $("statusBar").hidden = true;
+  } finally {
+    state.loading = false;
+    $("searchBtn").disabled = false;
+  }
+}
+
+function moreAllowed(){
+  switch(state.source){
+    case "openalex": return state.page * PER_PAGE < 10000;
+    case "crossref": return state.offset + PER_PAGE < 10000;
+    case "epmc": return !!state.nextCursor;
+    case "doaj": case "zenodo": return state.page * PER_PAGE < Math.min(state.total, 10000);
+    case "hal": return state.offset + PER_PAGE < state.total;
+    case "s2": return state.offset + PER_PAGE < Math.min(state.total, 9999);
+    case "google": return state.offset + 10 < 100;
+  }
+  return false;
+}
+function advancePage(){
+  switch(state.source){
+    case "openalex": case "doaj": case "zenodo": state.page++; break;
+    case "crossref": case "s2": case "hal": state.offset += PER_PAGE; break;
+    case "epmc": state.cursor = state.nextCursor; break;
+    case "google": state.offset += 10; break;
+  }
+}
+
+function skeletons(n){
+  let h = "";
+  for (let i=0;i<n;i++) h += `<div class="skel"><div style="height:20px;width:70%"></div><div style="height:13px;width:45%"></div><div style="height:12px;width:95%"></div><div style="height:12px;width:85%"></div><div style="height:32px;width:55%;margin-bottom:0"></div></div>`;
+  return h;
+}
+
+/* ---------------- Render results ---------------- */
+function renderResults(){
+  const box = $("results");
+  if (!state.items.length){
+    box.innerHTML = `<div class="msg">لا توجد نتائج لبحثك في هذا المصدر.<br>جرّب كلمات أخرى، أو مصدراً آخر، أو استخدم تبويب Google Scholar.</div>`;
+    return;
+  }
+  box.innerHTML = state.items.map((it, i) => cardHTML(it, i)).join("");
+}
+
+function cardHTML(it, i){
+  const fact = (l, v) => `<span>${l}<b>${v}</b></span>`;
+  const facts = [it.year && fact("السنة", it.year),
+    typeof it.cited === "number" && fact("الاستشهادات", fmt(it.cited)),
+    it.oa && `<span><b>وصول حر</b></span>`,
+    it.type && fact("النوع", esc(it.type))].filter(Boolean).join("");
+  return `<article class="entry">
+    <h2 class="ltr"><a href="javascript:void(0)" onclick="openDetail(${i})">${esc(it.title)}</a></h2>
+    ${it.authors.length ? `<div class="by ltr">${esc(it.authors.slice(0,8).join(", "))}${it.authors.length>8?" …":""}</div>` : ""}
+    ${it.venue ? `<div class="venue ltr">${esc(it.venue)}</div>` : ""}
+    <div class="facts">${facts}</div>
+    ${it.abstract ? `<div class="abs ltr">${esc(it.abstract)}</div>` : ""}
+    <div class="acts">
+      <button class="btn sm solid" onclick="openDetail(${i})">التفاصيل والمراجع</button>
+      ${it.pdf ? `<a class="btn sm" href="${esc(it.pdf)}" target="_blank" rel="noopener">PDF</a>` : ""}
+      ${it.url ? `<a class="btn sm" href="${esc(it.url)}" target="_blank" rel="noopener">رابط البحث</a>` : ""}
+      <a class="btn sm" href="${esc(scholarLink(it.title))}" target="_blank" rel="noopener">Google Scholar</a>
+    </div>
+  </article>`;
+}
+
+/* ---------------- Google Scholar builder ---------------- */
+const SCH_IDS = ["sAll","sExact","sAny","sNone","sAuthor","sPub","sWhere","sFrom","sTo","sSort","sLang"];
+let schLast = "";
+function schBuild(){
+  const v = Object.fromEntries(SCH_IDS.map(i => [i, $(i).value.trim()]));
+  const date = v.sSort === "date";
+  $("sFrom").disabled = $("sTo").disabled = date;
+  const p = new URLSearchParams({ hl: "ar", as_sdt: "0,5" });
+  const set = (k, x) => { if (x) p.set(k, x); };
+  set("as_q", v.sAll); set("as_epq", v.sExact); set("as_oq", v.sAny); set("as_eq", v.sNone);
+  if (v.sWhere === "title") p.set("as_occt", "title");
+  set("as_sauthors", v.sAuthor); set("as_publication", v.sPub); set("lr", v.sLang);
+  if (date) p.set("scisbd", "1"); else { set("as_ylo", v.sFrom); set("as_yhi", v.sTo); }
+  const t = v.sWhere === "title" ? "intitle:" : "";
+  const syntax = [
+    v.sAll.split(/\s+/).filter(Boolean).map(w => t && !/:/.test(w) && w !== "OR" ? t + w : w).join(" "),
+    v.sExact && t + '"' + v.sExact + '"',
+    v.sAny && v.sAny.split(/\s+/).join(" OR "),
+    v.sNone.split(/\s+/).filter(Boolean).map(w => "-" + w).join(" "),
+    v.sAuthor && 'author:"' + v.sAuthor + '"',
+    v.sPub && 'source:"' + v.sPub + '"'
+  ].filter(Boolean).join(" ");
+  const url = "https://scholar.google.com/scholar?" + p;
+  $("schSyntax").textContent = syntax || "—"; $("schUrl").textContent = url;
+  return url;
+}
+function schSync(q){
+  if (schLast) for (const id of ["sAll","sExact"]) if ($(id).value.trim() === schLast) $(id).value = q;
+  if (q && !$("sAll").value.trim() && !$("sExact").value.trim()) $("sAll").value = q;
+  schLast = q; schBuild();
+}
+function schAdd(tok){ const e = $("sAll"); if (!e.value.includes(tok)) e.value = (e.value + " " + tok).trim(); }
+const PRESETS = {
+  title: () => $("sWhere").value = "title",
+  exact: () => { const q = $("sAll").value.trim() || $("sExact").value.trim(); $("sExact").value = q; $("sAll").value = ""; },
+  recent: () => { $("sSort").value = "relevance"; $("sFrom").value = new Date().getFullYear() - 5; $("sTo").value = ""; },
+  newest: () => $("sSort").value = "date",
+  arabic: () => $("sLang").value = "lang_ar",
+  pdf: () => schAdd("filetype:pdf"),
+  edu: () => schAdd("site:.edu")
+};
+
+/* ---------------- Other engines (open in a new tab) ---------------- */
+const ENGINES = [
+  ["BASE", "https://www.base-search.net/Search/Results?lookfor="],
+  ["CORE", "https://core.ac.uk/search?q="],
+  ["arXiv", "https://arxiv.org/search/?searchtype=all&query="],
+  ["DBLP", "https://dblp.org/search?q="],
+  ["PubMed", "https://pubmed.ncbi.nlm.nih.gov/?term="],
+  ["ERIC", "https://eric.ed.gov/?q="],
+  ["IEEE Xplore", "https://ieeexplore.ieee.org/search/searchresult.jsp?queryText="],
+  ["Springer", "https://link.springer.com/search?query="],
+  ["Semantic Scholar", "https://www.semanticscholar.org/search?q="]
+];
+function updateMore(q){
+  const m = $("moreEngines"); m.hidden = !q;
+  m.innerHTML = "<span>افتح نفس البحث في:</span>" +
+    ENGINES.map(([n, u]) => `<a href="${u}${encodeURIComponent(q)}" target="_blank" rel="noopener">${n}</a>`).join("");
+}
+
+/* ---------------- Source self-test (runs in the visitor's browser) ---------------- */
+const PROBES = {
+  openalex: "https://api.openalex.org/works?search=test&per-page=1",
+  crossref: "https://api.crossref.org/works?query=test&rows=1",
+  epmc: "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=test&format=json&pageSize=1",
+  doaj: "https://doaj.org/api/search/articles/test?pageSize=1",
+  s2: "https://api.semanticscholar.org/graph/v1/paper/search?query=test&limit=1",
+  zenodo: "https://zenodo.org/api/records?q=test&size=1",
+  hal: "https://api.archives-ouvertes.fr/search/?q=test&rows=1&wt=json"
+};
+async function testSources(){
+  const ul = $("testList"); ul.innerHTML = "";
+  await Promise.all(Object.entries(PROBES).map(async ([k, u]) => {
+    const li = document.createElement("li"); li.textContent = SOURCES[k].label + ": جارٍ الفحص…"; ul.appendChild(li);
+    const t0 = performance.now(), c = new AbortController(), h = setTimeout(() => c.abort(), 10000);
+    try {
+      const r = await fetch(u, { signal: c.signal });
+      li.textContent = SOURCES[k].label + (r.ok ? ": يعمل (" + Math.round(performance.now() - t0) + " ms)" : ": رد بخطأ HTTP " + r.status);
+    } catch(e){
+      li.textContent = SOURCES[k].label + ": لا يعمل من المتصفح (" + (e.name === "AbortError" ? "انتهت المهلة" : "محجوب CORS أو لا يوجد اتصال") + ")";
+    }
+    clearTimeout(h);
+  }));
+}
+
+/* ---------------- Details modal ---------------- */
+let currentItem = null;
+function openDetail(i){
+  currentItem = state.items[i];
+  const it = currentItem;
+  const fact = (l, v) => `<span>${l}<b>${v}</b></span>`;
+  const facts = [it.year && fact("السنة", it.year),
+    typeof it.cited === "number" && fact("الاستشهادات", fmt(it.cited)),
+    it.oa && `<span><b>وصول حر</b></span>`,
+    it.venue && fact("المجلة", `<i class="ltr">${esc(it.venue)}</i>`),
+    it.doi && fact("DOI", `<span class="ltr">${esc(it.doi)}</span>`)].filter(Boolean).join("");
+  const link = (c, h, t) => `<a class="btn sm ${c}" href="${esc(h)}" target="_blank" rel="noopener">${t}</a>`;
+  const actions = [];
+  if (it.pdf) actions.push(link("solid", it.pdf, "تحميل PDF"));
+  if (it.url) actions.push(link("", it.url, "صفحة البحث الأصلية"));
+  if (it.src === "epmc" && it.pmcid && it.oa) actions.push(`<button class="btn sm" onclick="readFullText()">قراءة البحث كاملاً هنا</button>`);
+  actions.push(link("", scholarLink(it.title), "Google Scholar"));
+  actions.push(`<button class="btn sm" onclick="copyCitation()">نسخ الاستشهاد (APA)</button>`);
+  $("detailBody").innerHTML = `
+    <h2 class="ltr">${esc(it.title)}</h2>
+    <div class="facts">${facts}</div>
+    ${it.authors.length ? `<div class="by ltr">${esc(it.authors.join(", "))}</div>` : ""}
+    <div class="acts" style="margin-top:14px">${actions.join("")}</div>
+    ${it.abstract ? `<div class="m-sec"><h3>الملخص (Abstract)</h3><div class="m-abstract ltr">${esc(it.abstract)}</div></div>` : ""}
+    ${it.keywords && it.keywords.length ? `<div class="m-sec"><h3>الكلمات المفتاحية</h3><div class="facts ltr">${it.keywords.map(k => `<b>${esc(k)}</b>`).join("")}</div></div>` : ""}
+    <div id="readerBox"></div>
+    <div class="m-sec"><h3>المصادر والمراجع (References)</h3><div id="refsBox"><span class="spinner"></span> جارٍ تحميل قائمة المراجع…</div></div>`;
+  $("detailOverlay").classList.add("show");
+  document.body.classList.add("modal-open");
+  loadReferences(it);
+}
+
+async function loadReferences(it){
+  const box = $("refsBox");
+  try {
+    let refs = [], totalNote = "";
+    if (it.src === "openalex" && it.refs && it.refs.length){
+      const ids = it.refs.slice(0, 100).map(x => x.split("/").pop());
+      const batches = [];
+      for (let i=0;i<ids.length;i+=50) batches.push(ids.slice(i,i+50));
+      const results = await Promise.all(batches.map(b =>
+        fetchJSON("https://api.openalex.org/works?filter=ids.openalex:" + b.join("|")
+          + "&per-page=50&select=id,display_name,publication_year,doi,authorships,open_access" + mailto())
+      ));
+      const map = {};
+      results.forEach(d => (d.results||[]).forEach(w => map[w.id] = w));
+      refs = it.refs.slice(0,100).map(rid => {
+        const w = map[rid];
+        if (!w) return null;
+        return {
+          title: w.display_name,
+          year: w.publication_year,
+          authors: (w.authorships||[]).slice(0,3).map(a=>a.author&&a.author.display_name).filter(Boolean).join(", "),
+          url: doiUrl(w.doi) || w.id,
+          oa: w.open_access && w.open_access.is_oa
+        };
+      }).filter(Boolean);
+      if (it.refs.length > 100) totalNote = ` (يُعرض أول 100 من ${it.refs.length} مرجع)`;
+    } else if (it.src === "crossref" && it.doi){
+      const d = await fetchJSON("https://api.crossref.org/works/" + encodeURIComponent(it.doi) + "?" + mailto().slice(1));
+      const rr = (d.message && d.message.reference) || [];
+      refs = rr.map(r => ({
+        title: r["article-title"] || r.unstructured || r["volume-title"] || "مرجع",
+        year: r.year, authors: r.author || "",
+        url: r.DOI ? doiUrl(r.DOI) : null, oa: false
+      }));
+    } else if (it.src === "epmc" && (it.pmid || it.pmcid)){
+      const srcId = it.pmid ? "MED/" + it.pmid : "PMC/" + it.pmcid;
+      const d = await fetchJSON("https://www.ebi.ac.uk/europepmc/webservices/rest/" + srcId + "/references?format=json&pageSize=100");
+      const rr = (d.referenceList && d.referenceList.reference) || [];
+      refs = rr.map(r => ({
+        title: r.title, year: r.pubYear, authors: r.authorString || "",
+        url: r.doi ? doiUrl(r.doi) : (r.pmid ? "https://europepmc.org/article/MED/" + r.pmid : null), oa: false
+      }));
+      if (d.hitCount > 100) totalNote = ` (يُعرض أول 100 من ${d.hitCount})`;
+    } else if (it.doi){
+      // universal fallback: find the work in OpenAlex by DOI
+      const w = await fetchJSON("https://api.openalex.org/works/https://doi.org/" + it.doi + "?" + mailto().slice(1));
+      const rids = (w.referenced_works || []).slice(0, 50);
+      if (rids.length){
+        const d = await fetchJSON("https://api.openalex.org/works?filter=ids.openalex:" + rids.map(x=>x.split("/").pop()).join("|")
+          + "&per-page=50&select=id,display_name,publication_year,doi,authorships,open_access" + mailto());
+        const map = {}; (d.results||[]).forEach(x => map[x.id] = x);
+        refs = rids.map(rid => {
+          const x = map[rid]; if (!x) return null;
+          return { title: x.display_name, year: x.publication_year,
+            authors: (x.authorships||[]).slice(0,3).map(a=>a.author&&a.author.display_name).filter(Boolean).join(", "),
+            url: doiUrl(x.doi) || x.id, oa: x.open_access && x.open_access.is_oa };
+        }).filter(Boolean);
+      }
+    }
+    if (!refs.length){
+      box.innerHTML = `<div style="color:var(--muted);font-size:13px;line-height:2">لا تتوفر قائمة مراجع لهذا العنصر عبر الـ API.<br>افتح صفحة البحث الأصلية أو Google Scholar لعرض المصادر.</div>`;
+      return;
+    }
+    box.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:8px">عدد المراجع: <b style="color:var(--accent)">${refs.length}</b>${totalNote}</div>
+      <ol class="ref-list ltr">${refs.map((r,i)=>`<li><span class="n">${i+1}.</span><span>
+        ${esc(r.title)}${r.authors?` — <span style="color:var(--muted)">${esc(r.authors)}</span>`:""}${r.year?` (${r.year})`:""}
+        ${r.oa?' <b style="font-size:11px">(مجاني)</b>':""}
+        ${r.url?`<br><a href="${esc(r.url)}" target="_blank" rel="noopener">فتح المرجع</a>`:""}
+      </span></li>`).join("")}</ol>`;
+  } catch(err){
+    box.innerHTML = `<div style="color:var(--muted);font-size:13px;line-height:2">تعذّر تحميل المراجع (${esc(err.message==="RATE_LIMIT"?"المصدر مزدحم حالياً":err.message)}).<br><a href="${esc(scholarLink(it.title))}" target="_blank" rel="noopener">ابحث عن المصادر في Google Scholar</a></div>`;
+  }
+}
+
+/* ---------------- Full text reader (Europe PMC OA) ---------------- */
+async function readFullText(){
+  const it = currentItem;
+  const box = $("readerBox");
+  box.innerHTML = `<div class="m-sec"><h3>النص الكامل</h3><span class="spinner"></span> جارٍ تحميل البحث كاملاً…</div>`;
+  try {
+    const r = await fetch("https://www.ebi.ac.uk/europepmc/webservices/rest/" + it.pmcid + "/fullTextXML");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const xml = new DOMParser().parseFromString(await r.text(), "application/xml");
+    if (xml.querySelector("parsererror")) throw new Error("XML parse error");
+    const body = xml.querySelector("body");
+    if (!body) throw new Error("لا يوجد نص كامل متاح");
+    let html = "";
+    const walk = (node, depth) => {
+      for (const el of node.children){
+        const tag = el.tagName.toLowerCase();
+        if (tag === "title"){
+          const h = depth <= 1 ? "h4" : "h5";
+          html += `<${h}>${esc(el.textContent.trim())}</${h}>`;
+        } else if (tag === "p"){
+          html += `<p>${esc(el.textContent.trim())}</p>`;
+        } else if (tag === "sec"){
+          walk(el, depth + 1);
+        } else if (tag === "fig" || tag === "table-wrap"){
+          const cap = el.querySelector("caption");
+          const lbl = el.querySelector("label");
+          html += `<p class="cap">${esc((lbl?lbl.textContent+": ":"") + (cap?cap.textContent.trim():"(شكل/جدول — افتح النسخة الأصلية لعرضه)"))}</p>`;
+        } else if (tag === "supplementary-material"){
+          // skip
+        } else {
+          walk(el, depth);
+        }
+      }
+    };
+    walk(body, 1);
+    if (!html) throw new Error("النص فارغ");
+    box.innerHTML = `<div class="m-sec"><h3>النص الكامل — ${esc(it.title)}</h3>
+      <div style="font-size:11.5px;color:var(--muted2);margin-bottom:6px">المصدر: Europe PMC (وصول حر) — الأشكال والجداول تُعرض كتسميات توضيحية.</div>
+      <div class="reader">${html}</div></div>`;
+    box.scrollIntoView({behavior:"smooth", block:"start"});
+  } catch(err){
+    box.innerHTML = `<div class="m-sec"><h3>النص الكامل</h3><div style="color:var(--muted);font-size:13px">تعذّر عرض النص الكامل (${esc(err.message)}). <a href="${esc(it.url)}" target="_blank" rel="noopener">افتح البحث من المصدر</a></div></div>`;
+  }
+}
+
+/* ---------------- Citation ---------------- */
+function copyText(text, msg){
+  navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove(); toast(msg);
+  });
+}
+function copyCitation(){
+  const it = currentItem;
+  const authors = it.authors.length ? it.authors.join(", ") : "Unknown author";
+  copyText(`${authors} (${it.year || "n.d."}). ${it.title}. ${it.venue || ""}${it.doi ? ". https://doi.org/" + it.doi : ""}`.replace(/\s+\./g,".").replace(/\.\./g,"."), "تم نسخ الاستشهاد");
+}
+
+/* ---------------- Modals ---------------- */
+function closeModals(){
+  $("detailOverlay").classList.remove("show");
+  $("settingsOverlay").classList.remove("show");
+  $("aboutOverlay").classList.remove("show");
+  document.body.classList.remove("modal-open");
+}
+$("detailClose").onclick = closeModals;
+$("settingsClose").onclick = closeModals;
+$("aboutClose").onclick = closeModals;
+$("aboutOverlay").addEventListener("click", e => { if (e.target === $("aboutOverlay")) closeModals(); });
+$("detailOverlay").addEventListener("click", e => { if (e.target === $("detailOverlay")) closeModals(); });
+$("settingsOverlay").addEventListener("click", e => { if (e.target === $("settingsOverlay")) closeModals(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModals(); });
+
+$("aboutBtn").onclick = () => {
+  $("aboutOverlay").classList.add("show");
+  document.body.classList.add("modal-open");
+  $("aboutClose").focus();
+};
+$("settingsBtn").onclick = () => {
+  $("setGKey").value = settings.gkey || "";
+  $("setGCx").value = settings.gcx || "";
+  $("setEmail").value = settings.email || "";
+  $("settingsOverlay").classList.add("show");
+  document.body.classList.add("modal-open");
+};
+$("saveSettings").onclick = () => {
+  settings = {
+    gkey: $("setGKey").value.trim(),
+    gcx: $("setGCx").value.trim(),
+    email: $("setEmail").value.trim()
+  };
+  localStorage.setItem("s2a22_settings", JSON.stringify(settings));
+  if (state.source === "google" && !(settings.gkey && settings.gcx)) state.source = "openalex";
+  renderTabs(); closeModals(); toast("تم حفظ الإعدادات");
+};
+
+/* ---------------- Events ---------------- */
+$("searchForm").addEventListener("submit", e => { e.preventDefault(); doSearch($("q").value, true); });
+$("chips").addEventListener("click", e => {
+  if (e.target.classList.contains("chip")){ $("q").value = e.target.textContent; doSearch(e.target.textContent, true); }
+});
+$("loadMore").onclick = () => { if (!state.loading){ advancePage(); doSearch(state.query, false); } };
+$("presets").addEventListener("click", e => {
+  const b = e.target.closest("[data-p]"); if (!b) return;
+  PRESETS[b.dataset.p](); schBuild();
+});
+SCH_IDS.forEach(i => $(i).addEventListener("input", schBuild));
+$("schGo").onclick = () => window.open(schBuild(), "_blank", "noopener");
+$("schCopy").onclick = () => copyText(schBuild(), "تم نسخ الرابط");
+$("schReset").onclick = () => {
+  SCH_IDS.forEach(i => $(i).value = $(i).tagName === "SELECT" ? $(i).options[0].value : "");
+  schLast = ""; schBuild();
+};
+$("testBtn").onclick = testSources;
+["sortSel","yearFrom","yearTo","oaOnly"].forEach(id => $(id).addEventListener("change", () => {
+  if (state.query) doSearch(state.query, true);
+}));
+
+/* ---------------- Init ---------------- */
+renderTabs(); renderSrcList(); showMode(); schBuild();
+const hashQ = decodeURIComponent(location.hash.slice(1) || "");
+if (hashQ){ $("q").value = hashQ; doSearch(hashQ, true); }
+</script>
+</body>
+</html>
