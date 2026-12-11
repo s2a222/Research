@@ -352,7 +352,6 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
 
   <section class="sch-panel" id="schPanel" hidden>
     <div class="presets" id="presets">
-      <button class="btn sm" type="button" data-p="title">العنوان فقط</button>
       <button class="btn sm" type="button" data-p="exact">عبارة مطابقة</button>
       <button class="btn sm" type="button" data-p="recent">آخر 5 سنوات</button>
       <button class="btn sm" type="button" data-p="newest">الأحدث أولاً</button>
@@ -361,13 +360,12 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
       <button class="btn sm exp" type="button" data-p="edu">مواقع .edu (تجريبي)</button>
     </div>
     <div class="grid">
-      <div class="fld"><label id="sAllLabel" for="sAll">كل الكلمات</label><input id="sAll" dir="auto"></div>
+      <div class="fld"><label for="sAll">كل الكلمات</label><input id="sAll" dir="auto"></div>
       <div class="fld"><label for="sExact">عبارة مطابقة تماماً</label><input id="sExact" dir="auto"></div>
       <div class="fld"><label for="sAny">أي من الكلمات (OR)</label><input id="sAny" dir="auto"></div>
       <div class="fld"><label for="sNone">استبعاد كلمات</label><input id="sNone" dir="auto"></div>
       <div class="fld"><label for="sAuthor">المؤلف</label><input id="sAuthor" dir="auto"></div>
       <div class="fld"><label for="sPub">المجلة أو المصدر</label><input id="sPub" dir="auto"></div>
-      <div class="fld"><label for="sWhere">مكان الكلمات</label><select id="sWhere"><option value="any">في أي مكان بالمقال</option><option value="title">في العنوان فقط</option></select></div>
       <div class="fld"><label for="sFrom">من سنة</label><input id="sFrom" type="number" min="1900" max="2027"></div>
       <div class="fld"><label for="sTo">إلى سنة</label><input id="sTo" type="number" min="1900" max="2027"></div>
       <div class="fld"><label for="sSort">الترتيب</label><select id="sSort"><option value="relevance">الأكثر صلة</option><option value="date">الأحدث (يلغي نطاق السنوات)</option></select></div>
@@ -885,21 +883,16 @@ function cardHTML(it, i){
 }
 
 /* ---------------- Google Scholar builder ---------------- */
-const SCH_IDS = ["sAll","sExact","sAny","sNone","sAuthor","sPub","sWhere","sFrom","sTo","sSort","sLang"];
+const SCH_IDS = ["sAll","sExact","sAny","sNone","sAuthor","sPub","sFrom","sTo","sSort","sLang"];
 let schLast = "";
 function schBuild(){
   const v = Object.fromEntries(SCH_IDS.map(i => [i, $(i).value.trim()]));
   const date = v.sSort === "date";
   $("sFrom").disabled = $("sTo").disabled = date;
-  $("sAllLabel").textContent = v.sWhere === "title" ? "كلمات البحث (أي كلمة في العنوان)" : "كل الكلمات";
   const p = new URLSearchParams({ hl: "ar", as_sdt: "0,5" });
   const set = (k, x) => { if (x) p.set(k, x); };
-  const titleTerms = [v.sAll, v.sAny].flatMap(words => words.split(/\s+/).filter(Boolean));
-  set("as_q", v.sWhere === "title" ? titleTerms.join(" OR ") : v.sAll);
-  set("as_epq", v.sExact);
-  set("as_oq", v.sWhere === "title" ? "" : v.sAny);
+  set("as_q", v.sAll); set("as_epq", v.sExact); set("as_oq", v.sAny);
   set("as_eq", v.sNone);
-  if (v.sWhere === "title") p.set("as_occt", "title");
   set("as_sauthors", v.sAuthor); set("as_publication", v.sPub); set("lr", v.sLang);
   if (date) p.set("scisbd", "1"); else { set("as_ylo", v.sFrom); set("as_yhi", v.sTo); }
   const url = "https://scholar.google.com/scholar?" + p;
@@ -913,7 +906,6 @@ function schSync(q){
 }
 function schAdd(tok){ const e = $("sAll"); if (!e.value.includes(tok)) e.value = (e.value + " " + tok).trim(); }
 const PRESETS = {
-  title: () => $("sWhere").value = "title",
   exact: () => { const q = $("sAll").value.trim() || $("sExact").value.trim(); $("sExact").value = q; $("sAll").value = ""; },
   recent: () => { $("sSort").value = "relevance"; $("sFrom").value = new Date().getFullYear() - 5; $("sTo").value = ""; },
   newest: () => $("sSort").value = "date",
