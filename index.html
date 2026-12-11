@@ -894,9 +894,10 @@ function schBuild(){
   $("sAllLabel").textContent = v.sWhere === "title" ? "كلمات البحث (أي كلمة في العنوان)" : "كل الكلمات";
   const p = new URLSearchParams({ hl: "ar", as_sdt: "0,5" });
   const set = (k, x) => { if (x) p.set(k, x); };
-  set("as_q", v.sWhere === "title" ? "" : v.sAll);
+  const titleTerms = [v.sAll, v.sAny].flatMap(words => words.split(/\s+/).filter(Boolean));
+  set("as_q", v.sWhere === "title" ? titleTerms.join(" OR ") : v.sAll);
   set("as_epq", v.sExact);
-  set("as_oq", [v.sWhere === "title" ? v.sAll : "", v.sAny].filter(Boolean).join(" "));
+  set("as_oq", v.sWhere === "title" ? "" : v.sAny);
   set("as_eq", v.sNone);
   if (v.sWhere === "title") p.set("as_occt", "title");
   set("as_sauthors", v.sAuthor); set("as_publication", v.sPub); set("lr", v.sLang);
