@@ -290,6 +290,14 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
 .social-copy small{font-size:12px;color:#999}
 .social-arrow{font-size:18px;color:#999;direction:ltr}
 @media(max-width:640px){header{gap:8px}.hbtns{gap:6px}.hbtns .btn{padding:4px 10px;min-height:38px;font-size:13px}.about-modal{padding:30px 18px 22px}.about-modal .close{top:10px;left:10px}}
+@media(max-width:640px){
+  #aboutOverlay{align-items:center;padding:12px}
+  #aboutOverlay .about-modal{width:min(100%,460px);min-height:0;max-height:calc(100dvh - 24px);margin:auto;padding:58px 18px 20px;border-radius:18px;overflow-y:auto}
+  #aboutOverlay .about-mark{margin:0 auto 10px}
+  #aboutOverlay .about-intro{margin-bottom:14px}
+  #aboutOverlay .social-links{gap:8px}
+  #aboutOverlay .social-link{min-height:60px}
+}
 @media(max-width:360px){header{padding-inline:10px}.logo{gap:8px}.logo svg{width:30px;height:30px}.logo b{font-size:24px}.hbtns{gap:5px}.hbtns .btn{padding-inline:8px;font-size:12px}}
 
 </style>
@@ -353,7 +361,7 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
       <button class="btn sm exp" type="button" data-p="edu">مواقع .edu (تجريبي)</button>
     </div>
     <div class="grid">
-      <div class="fld"><label for="sAll">كل الكلمات</label><input id="sAll" dir="auto"></div>
+      <div class="fld"><label id="sAllLabel" for="sAll">كل الكلمات</label><input id="sAll" dir="auto"></div>
       <div class="fld"><label for="sExact">عبارة مطابقة تماماً</label><input id="sExact" dir="auto"></div>
       <div class="fld"><label for="sAny">أي من الكلمات (OR)</label><input id="sAny" dir="auto"></div>
       <div class="fld"><label for="sNone">استبعاد كلمات</label><input id="sNone" dir="auto"></div>
@@ -365,8 +373,7 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
       <div class="fld"><label for="sSort">الترتيب</label><select id="sSort"><option value="relevance">الأكثر صلة</option><option value="date">الأحدث (يلغي نطاق السنوات)</option></select></div>
       <div class="fld"><label for="sLang">اللغة</label><select id="sLang"><option value="">أي لغة</option><option value="lang_ar">العربية</option><option value="lang_en">الإنجليزية</option></select></div>
     </div>
-    <div class="out"><small>صيغة بحث مكافئة تقريباً (تُلصق في مربع Scholar)</small><span id="schSyntax"></span></div>
-    <div class="out"><small>الرابط</small><span id="schUrl"></span></div>
+    <div class="out"><small>الرابط</small><a id="schUrl" target="_blank" rel="noopener"></a></div>
     <div class="acts">
       <button class="btn solid" id="schGo" type="button">ابحث في Google Scholar</button>
       <button class="btn" id="schCopy" type="button">نسخ الرابط</button>
@@ -884,23 +891,18 @@ function schBuild(){
   const v = Object.fromEntries(SCH_IDS.map(i => [i, $(i).value.trim()]));
   const date = v.sSort === "date";
   $("sFrom").disabled = $("sTo").disabled = date;
+  $("sAllLabel").textContent = v.sWhere === "title" ? "كلمات البحث (أي كلمة في العنوان)" : "كل الكلمات";
   const p = new URLSearchParams({ hl: "ar", as_sdt: "0,5" });
   const set = (k, x) => { if (x) p.set(k, x); };
-  set("as_q", v.sAll); set("as_epq", v.sExact); set("as_oq", v.sAny); set("as_eq", v.sNone);
+  set("as_q", v.sWhere === "title" ? "" : v.sAll);
+  set("as_epq", v.sExact);
+  set("as_oq", [v.sWhere === "title" ? v.sAll : "", v.sAny].filter(Boolean).join(" "));
+  set("as_eq", v.sNone);
   if (v.sWhere === "title") p.set("as_occt", "title");
   set("as_sauthors", v.sAuthor); set("as_publication", v.sPub); set("lr", v.sLang);
   if (date) p.set("scisbd", "1"); else { set("as_ylo", v.sFrom); set("as_yhi", v.sTo); }
-  const t = v.sWhere === "title" ? "intitle:" : "";
-  const syntax = [
-    v.sAll.split(/\s+/).filter(Boolean).map(w => t && !/:/.test(w) && w !== "OR" ? t + w : w).join(" "),
-    v.sExact && t + '"' + v.sExact + '"',
-    v.sAny && v.sAny.split(/\s+/).join(" OR "),
-    v.sNone.split(/\s+/).filter(Boolean).map(w => "-" + w).join(" "),
-    v.sAuthor && 'author:"' + v.sAuthor + '"',
-    v.sPub && 'source:"' + v.sPub + '"'
-  ].filter(Boolean).join(" ");
   const url = "https://scholar.google.com/scholar?" + p;
-  $("schSyntax").textContent = syntax || "—"; $("schUrl").textContent = url;
+  $("schUrl").href = url; $("schUrl").textContent = url;
   return url;
 }
 function schSync(q){
@@ -1116,7 +1118,7 @@ $("presets").addEventListener("click", e => {
   const b = e.target.closest("[data-p]"); if (!b) return;
   PRESETS[b.dataset.p](); schBuild();
 });
-SCH_IDS.forEach(i => $(i).addEventListener("input", schBuild));
+SCH_IDS.forEach(i => $(i).addEventListener($(i).tagName === "SELECT" ? "change" : "input", schBuild));
 $("schGo").onclick = () => window.open(schBuild(), "_blank", "noopener");
 $("schCopy").onclick = () => copyText(schBuild(), "تم نسخ الرابط");
 $("schReset").onclick = () => {
