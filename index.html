@@ -148,7 +148,6 @@ footer{border-top:3px solid var(--ink);padding:22px 20px;text-align:center;font-
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ===== v2: ألوان + حركة + جوال ===== */
 :root{--ink:#0f1b3d;--ink2:#46557a;--soft:rgba(15,27,61,.14);--line:rgba(15,27,61,.38);--paper:#fff;
   --acc:#1b5cff;--hot:#ff4f6d;--glass:rgba(255,255,255,.84)}
 [data-theme=dark]{--ink:#eef2ff;--ink2:#aab4d6;--soft:rgba(238,242,255,.16);--line:rgba(238,242,255,.4);--paper:#0b1330;
@@ -204,7 +203,6 @@ footer{border-top:1px solid var(--soft);background:var(--glass);padding-bottom:c
 }
 @media(pointer:coarse){.btn.sm{min-height:42px}}
 
-/* ===== Refined monochrome night theme ===== */
 :root,[data-theme=dark]{color-scheme:dark;--paper:#0a0a0a;--ink:#f5f5f5;--ink2:#a3a3a3;--soft:rgba(255,255,255,.11);--line:rgba(255,255,255,.22);--acc:#f5f5f5;--hot:#d4d4d4;--glass:rgba(18,18,18,.78)}
 html{background:#080808;scroll-behavior:smooth}
 body,[data-theme=dark] body{background:#080808;color:var(--ink)}
@@ -256,7 +254,6 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
 .soon-spinner{width:9px;height:9px;border:1.5px solid rgba(255,75,75,.35);border-top-color:#ff4b4b;border-inline-start-color:#ff4b4b;display:inline-block;animation:soon-spin 1s linear infinite}
 @keyframes soon-spin{to{transform:rotate(360deg)}}
 
-/* About panel + compact-header refinement */
 .hbtns{align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .about-modal{max-width:460px;text-align:center;padding:34px 30px 28px}
 .about-modal .close{top:14px;left:14px}
@@ -285,7 +282,6 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
 @media(max-width:360px){header{padding-inline:10px}.logo{gap:8px}.logo svg{width:30px;height:30px}.logo b{font-size:24px}.hbtns{gap:5px}.hbtns .btn{padding-inline:8px;font-size:12px}}
 
 
-/* ===== About: the owner's name as a red flame ===== */
 .flame-name{position:relative;padding-top:26px;margin:2px 0 8px}
 .about-modal .flame-name h2,#aboutTitle{
   position:relative;margin:0;font-size:clamp(16px,5vw,27px);font-weight:800;line-height:1.55;letter-spacing:0;white-space:nowrap;
@@ -454,16 +450,6 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
 
 <script>
 "use strict";
-/* ================= s2a22 — free academic search engine =================
-   Sources (all free, CORS-enabled, no key required):
-   - OpenAlex      https://api.openalex.org          (250M+ works, refs, OA links)
-   - Crossref      https://api.crossref.org          (DOI metadata + references)
-   - DOAJ          https://doaj.org/api              (open access journals)
-   - OpenAIRE Graph (public repository and publication discovery; no key)
-   - Crossref member:78 (Elsevier metadata; no key, not ScienceDirect direct API)
-   Optional: Google Custom Search JSON API (user key, 100 free queries/day)
-   ====================================================================== */
-
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const stripTags = s => String(s ?? "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
@@ -479,7 +465,6 @@ const state = {
   controller: null
 };
 
-/* ---------------- Sources config ---------------- */
 const SOURCES = {
   openalex: {
     label: "OpenAlex", icon: "",
@@ -523,7 +508,6 @@ const SOURCES = {
   }
 };
 
-/* ---------------- Tabs ---------------- */
 function renderTabs(){
   const t = $("tabs"); t.innerHTML = "";
   for (const [key, s] of Object.entries(SOURCES)){
@@ -571,7 +555,6 @@ function showMode(){
   else $("emptyState").hidden = state.searched;
 }
 
-/* ---------------- Helpers ---------------- */
 function toast(msg, ms=2600){
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), ms);
@@ -586,7 +569,6 @@ function getFilters(){
 }
 function mailto(){ return settings.email ? "&mailto=" + encodeURIComponent(settings.email) : ""; }
 async function fetchJSON(url, signal){
-  // automatic retry with backoff on rate-limit / transient server errors
   for (let attempt = 0; ; attempt++){
     const r = await fetch(url, { signal });
     if (r.ok) return r.json();
@@ -644,7 +626,6 @@ async function enrichOpenAIREPdfs(items, query, signal){
   if (changed && state.source === "openaire" && state.query === query) renderResults();
 }
 
-/* ---------------- Source adapters ---------------- */
 async function searchOpenAlex(q, f, signal){
   const filters = [];
   if (f.from) filters.push("from_publication_date:" + f.from + "-01-01");
@@ -843,7 +824,6 @@ async function searchHAL(q, f, signal){
 
 const ADAPTERS = { openalex: searchOpenAlex, crossref: searchCrossref, doaj: searchDOAJ, zenodo: searchZenodo, hal: searchHAL, openaire: searchOpenAIRE, google: searchGoogle };
 
-/* ---------------- Search flow ---------------- */
 async function doSearch(q, reset){
   q = (q || "").trim();
   if (!q && state.source === "scholar" && schQuery()){ schOpen(); return; }
@@ -928,7 +908,6 @@ function skeletons(n){
   return h;
 }
 
-/* ---------------- Render results ---------------- */
 function renderResults(){
   const box = $("results");
   if (!state.items.length){
@@ -959,12 +938,8 @@ function cardHTML(it, i){
   </article>`;
 }
 
-/* ---------------- Google Scholar builder ---------------- */
 const SCH_IDS = ["sAll","sExact","sAny","sNone","sAuthor","sPub","sFrom","sTo","sSort","sLang"];
 let schLast = "";
-/* Scholar's own search box understands: "exact phrase"  a OR b  -excluded  author:"x"  source:"y".
-   We put every text field into ONE q= parameter (the form Scholar always accepts) instead of the
-   separate as_epq / as_oq / as_eq ... fields (an exact-phrase-only link without q= came back empty). */
 const schClean = s => s.replace(/["\u201C\u201D\u201E\u00AB\u00BB]/g, " ").replace(/\s+/g, " ").trim();
 const schTokens = s => s.match(/"[^"]+"|[^\s,\u060C;\u061B]+/g) || [];
 function schQuery(){
@@ -998,7 +973,6 @@ function schBuild(){
 }
 function schOpen(){
   if (!schQuery()){ toast("اكتب كلمات البحث أولاً"); return; }
-  // a real link click opens reliably on phones and in in-app browsers (Telegram / Instagram)
   const a = document.createElement("a");
   a.href = schBuild(); a.target = "_blank"; a.rel = "noopener noreferrer";
   document.body.appendChild(a); a.click(); a.remove();
@@ -1018,7 +992,6 @@ const PRESETS = {
   edu: () => schAdd("site:.edu")
 };
 
-/* ---------------- Other engines (open in a new tab) ---------------- */
 const ENGINES = [
     ["CORE", "https://core.ac.uk/search?q="],
   ["arXiv", "https://arxiv.org/search/?searchtype=all&query="],
@@ -1034,7 +1007,6 @@ function updateMore(q){
     ENGINES.map(([n, u]) => `<a href="${u}${encodeURIComponent(q)}" target="_blank" rel="noopener">${n}</a>`).join("");
 }
 
-/* ---------------- Source self-test (runs in the visitor's browser) ---------------- */
 const PROBES = {
   openalex: "https://api.openalex.org/works?search=test&per-page=1",
   crossref: "https://api.crossref.org/works?query=test&rows=1",
@@ -1059,7 +1031,6 @@ async function testSources(){
   }));
 }
 
-/* ---------------- Details modal ---------------- */
 let currentItem = null;
 function openDetail(i){
   currentItem = state.items[i];
@@ -1110,7 +1081,7 @@ async function discoverPdfForDetail(it){
         a.textContent = "PDF مباشر"; actions.insertBefore(a, hint);
       }
     }
-  } catch(e){ /* Best-effort lookup: keep the original result usable if discovery fails. */ }
+  } catch(e){}
   hint.remove();
 }
 
@@ -1149,7 +1120,6 @@ async function loadReferences(it){
         url: r.DOI ? doiUrl(r.DOI) : null, oa: false
       }));
     } else if (it.doi){
-      // universal fallback: find the work in OpenAlex by DOI
       const w = await fetchJSON("https://api.openalex.org/works/https://doi.org/" + it.doi + "?" + mailto().slice(1));
       const rids = (w.referenced_works || []).slice(0, 50);
       if (rids.length){
@@ -1179,7 +1149,6 @@ async function loadReferences(it){
   }
 }
 
-/* ---------------- Citation ---------------- */
 function copyText(text, msg){
   navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => {
     const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
@@ -1192,7 +1161,6 @@ function copyCitation(){
   copyText(`${authors} (${it.year || "n.d."}). ${it.title}. ${it.venue || ""}${it.doi ? ". https://doi.org/" + it.doi : ""}`.replace(/\s+\./g,".").replace(/\.\./g,"."), "تم نسخ الاستشهاد");
 }
 
-/* ---------------- Modals ---------------- */
 function closeModals(){
   $("detailOverlay").classList.remove("show");
   $("settingsOverlay").classList.remove("show");
@@ -1230,7 +1198,6 @@ $("saveSettings").onclick = () => {
   renderTabs(); closeModals(); toast("تم حفظ الإعدادات");
 };
 
-/* ---------------- Events ---------------- */
 $("searchForm").addEventListener("submit", e => { e.preventDefault(); doSearch($("q").value, true); });
 $("chips").addEventListener("click", e => {
   if (e.target.classList.contains("chip")){ $("q").value = e.target.textContent; doSearch(e.target.textContent, true); }
@@ -1252,7 +1219,6 @@ $("testBtn").onclick = testSources;
   if (state.query) doSearch(state.query, true);
 }));
 
-/* ---------------- Init ---------------- */
 renderTabs(); renderSrcList(); showMode(); schBuild();
 const hashQ = decodeURIComponent(location.hash.slice(1) || "");
 if (hashQ){ $("q").value = hashQ; doSearch(hashQ, true); }
