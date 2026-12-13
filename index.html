@@ -398,7 +398,7 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
 
 <footer>
   <div>© 2026 s2a22</div>
-  <div>المصادر: OpenAlex، Crossref، DOAJ، Zenodo، HAL. للأغراض البحثية والتعليمية.</div>
+  <div>المصادر: OpenAlex، Crossref، DOAJ، Zenodo، HAL، OpenAIRE Graph. للأغراض البحثية والتعليمية.</div>
 </footer>
 
 <div class="overlay" id="detailOverlay">
@@ -413,8 +413,7 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
     <button class="btn sm close" id="settingsClose" type="button">إغلاق</button>
     <h2>الإعدادات</h2>
     <div class="settings-note">
-      هنا يمكنك تفعيل بحث Google داخل الموقع اختيارياً عبر Google Custom Search API — حصته المجانية <b>100 بحث يومياً</b>.
-      أنشئ مفتاحاً مجانياً من <a href="https://developers.google.com/custom-search/v1/introduction" target="_blank" rel="noopener">Google Custom Search</a> ومحرك بحث من <a href="https://programmablesearchengine.google.com/" target="_blank" rel="noopener">Programmable Search Engine</a> (فعّل خيار "Search the entire web").
+      Google Custom Search اختياري ويتطلب مفتاحاً خاصاً به. تبويبا BASE وScienceDirect يعملان هنا بلا مفتاح عبر مصادر بديلة موضحة في وصف كل تبويب؛ النتائج ليست استعلاماً مباشراً من واجهتي BASE أو ScienceDirect الرسميتين.
     </div>
     <div class="field"><label>Google API Key (اختياري)</label><input id="setGKey" type="text" placeholder="AIza..."></div>
     <div class="field"><label>Google Search Engine ID — cx (اختياري)</label><input id="setGCx" type="text" placeholder="a1b2c3d4e5f6g7h8i"></div>
@@ -460,6 +459,8 @@ footer{border-top:1px solid var(--soft);background:rgba(10,10,10,.78);color:#999
    - OpenAlex      https://api.openalex.org          (250M+ works, refs, OA links)
    - Crossref      https://api.crossref.org          (DOI metadata + references)
    - DOAJ          https://doaj.org/api              (open access journals)
+   - OpenAIRE Graph (public repository and publication discovery; no key)
+   - Crossref member:78 (Elsevier metadata; no key, not ScienceDirect direct API)
    Optional: Google Custom Search JSON API (user key, 100 free queries/day)
    ====================================================================== */
 
@@ -507,6 +508,10 @@ const SOURCES = {
   hal: {
     label: "HAL", icon: "",
     desc: "الأرشيف المفتوح الفرنسي: أبحاث وأطروحات من مؤسسات فرنسية وأوروبية، وبعضها متاح بنص كامل."
+  },
+  openaire: {
+    label: "OpenAIRE Graph", icon: "",
+    desc: "بحث مباشر بلا مفتاح في OpenAIRE Graph، قاعدة أكاديمية تجمع منشورات ومخرجات بحثية من مصادر متعددة. لا تطبق فلاتر السنوات والوصول الحر أو ترتيب الاستشهادات المشتركة مع بقية المحركات."
   },
   google: {
     label: "Google", icon: "",
@@ -593,6 +598,8 @@ async function fetchJSON(url, signal){
     throw new Error("HTTP " + r.status);
   }
 }
+function pick(v){ return Array.isArray(v) ? v[0] : v; }
+function list(v){ return Array.isArray(v) ? v : (v ? [v] : []); }
 function abstractFromInverted(inv){
   if (!inv) return "";
   const pos = [];
@@ -601,6 +608,41 @@ function abstractFromInverted(inv){
 }
 function scholarLink(title){ return "https://scholar.google.com/scholar?q=" + encodeURIComponent(title); }
 function doiUrl(doi){ return doi ? "https://doi.org/" + doi.replace(/^https?:\/\/doi\.org\//,"") : null; }
+const PDF_URL_CACHE = new Map();
+async function findPdfForDoi(doi, signal){
+  const clean = String(doi || "").replace(/^https?:\/\/doi\.org\//i, "").trim();
+  if (!clean) return null;
+  const key = clean.toLowerCase();
+  if (PDF_URL_CACHE.has(key)) return PDF_URL_CACHE.get(key);
+  try {
+    const cr = await fetchJSON("https://api.crossref.org/works/" + encodeURIComponent(clean) + mailto(), signal);
+    const pdfLink = ((cr.message && cr.message.link) || []).find(l => /application\/pdf/i.test(l["content-type"] || ""));
+    if (pdfLink && pdfLink.URL){ PDF_URL_CACHE.set(key, pdfLink.URL); return pdfLink.URL; }
+  } catch(e){ if (e.name === "AbortError") throw e; }
+  const w = await fetchJSON("https://api.openalex.org/works/https://doi.org/" + encodeURIComponent(clean) + "?select=best_oa_location,primary_location,locations" + mailto(), signal);
+  const pdf = (w.best_oa_location && w.best_oa_location.pdf_url)
+    || (w.primary_location && w.primary_location.pdf_url)
+    || ((w.locations || []).find(l => l.is_oa && l.pdf_url) || {}).pdf_url
+    || null;
+  if (pdf) PDF_URL_CACHE.set(key, pdf);
+  return pdf;
+}
+async function enrichOpenAIREPdfs(items, query, signal){
+  const pending = items.filter(it => !it.pdf && it.doi && it.oa);
+  if (!pending.length) return;
+  let cursor = 0, changed = false;
+  const workers = Array.from({length:Math.min(4,pending.length)}, async () => {
+    while (cursor < pending.length){
+      const it = pending[cursor++];
+      try {
+        const pdf = await findPdfForDoi(it.doi, signal);
+        if (pdf){ it.pdf = pdf; changed = true; }
+      } catch(e){ if (e.name === "AbortError") return; }
+    }
+  });
+  await Promise.all(workers);
+  if (changed && state.source === "openaire" && state.query === query) renderResults();
+}
 
 /* ---------------- Source adapters ---------------- */
 async function searchOpenAlex(q, f, signal){
@@ -669,6 +711,28 @@ async function searchCrossref(q, f, signal){
     };
   });
   return { total: d.message["total-results"] || items.length, items };
+}
+
+async function searchOpenAIRE(q, f, signal){
+  const p = new URLSearchParams({search:q, filter:"type:publication", page_size:String(PER_PAGE), page:String(state.page)});
+  if (f.sort === "date") p.set("sort", "publicationDate:desc");
+  const d = await fetchJSON("https://api.openaire.eu/graph/v4/research-products?" + p, signal);
+  const items = (d.results || []).map(x => {
+    const doiPid = (x.pids || []).find(v => v.scheme === "doi");
+    const instanceUrls = (x.instances || []).flatMap(v => v.urls || []).filter(u => typeof u === "string");
+    const directPdf = instanceUrls.find(u => /\.pdf(?:$|[?#])/i.test(u) || /(?:\/download(?:\/|\?|$)|\/bitstream\/|\/pdf\/)/i.test(u));
+    const inst = (x.instances || []).find(v => v.urls && v.urls.length);
+    const url = (inst && inst.urls && inst.urls[0]) || (doiPid && doiUrl(doiPid.value)) || null;
+    return {src:"openaire", id:x.id, title:x.mainTitle || "بدون عنوان",
+      authors:(x.authors || []).map(a => a.fullName).filter(Boolean),
+      year:x.publicationDate ? parseInt(x.publicationDate.slice(0,4),10) : null,
+      venue:(x.container && x.container.name) || x.publisher || null, type:x.type || "publication",
+      doi:doiPid && doiPid.value, url, pdf:directPdf || null,
+      oa:!!(x.openAccessColor || (x.bestAccessRight && /open/i.test(x.bestAccessRight.label || ""))),
+      cited:x.indicators && x.indicators.citationImpact ? Math.round(x.indicators.citationImpact.citationCount || 0) : null,
+      abstract:stripTags((x.descriptions || []).join(" ")), refs:null};
+  });
+  return {total:(d.header && d.header.numFound) || items.length, items};
 }
 
 async function searchDOAJ(q, f, signal){
@@ -775,7 +839,9 @@ async function searchHAL(q, f, signal){
   return { total: r.numFound || items.length, items };
 }
 
-const ADAPTERS = { openalex: searchOpenAlex, crossref: searchCrossref, doaj: searchDOAJ, zenodo: searchZenodo, hal: searchHAL, google: searchGoogle };
+
+
+const ADAPTERS = { openalex: searchOpenAlex, crossref: searchCrossref, doaj: searchDOAJ, zenodo: searchZenodo, hal: searchHAL, openaire: searchOpenAIRE, google: searchGoogle };
 
 /* ---------------- Search flow ---------------- */
 async function doSearch(q, reset){
@@ -812,6 +878,7 @@ async function doSearch(q, reset){
     state.items = reset ? res.items : state.items.concat(res.items);
     state.total = res.total;
     renderResults();
+    if (state.source === "openaire") enrichOpenAIREPdfs(res.items, q, signal);
     $("statusBar").innerHTML =
       `<b>${esc(SOURCES[state.source].label)}</b>: ` +
       `تم العثور على <b>${fmt(state.total)}</b> نتيجة عن «${esc(q)}» — عُرض ${state.items.length} (${secs} ثانية)`;
@@ -841,14 +908,15 @@ function moreAllowed(){
     case "openalex": return state.page * PER_PAGE < 10000;
     case "crossref": return state.offset + PER_PAGE < 10000;
     case "doaj": case "zenodo": return state.page * PER_PAGE < Math.min(state.total, 10000);
-    case "hal": return state.offset + PER_PAGE < state.total;
+    case "hal": return state.offset + PER_PAGE < state.total && state.offset < 999;
+    case "openaire": return state.page * PER_PAGE < state.total;
     case "google": return state.offset + 10 < 100;
   }
   return false;
 }
 function advancePage(){
   switch(state.source){
-    case "openalex": case "doaj": case "zenodo": state.page++; break;
+    case "openalex": case "doaj": case "zenodo": case "openaire": state.page++; break;
     case "crossref": case "hal": state.offset += PER_PAGE; break;
     case "google": state.offset += 10; break;
   }
@@ -952,8 +1020,7 @@ const PRESETS = {
 
 /* ---------------- Other engines (open in a new tab) ---------------- */
 const ENGINES = [
-  ["BASE", "https://www.base-search.net/Search/Results?lookfor="],
-  ["CORE", "https://core.ac.uk/search?q="],
+    ["CORE", "https://core.ac.uk/search?q="],
   ["arXiv", "https://arxiv.org/search/?searchtype=all&query="],
   ["DBLP", "https://dblp.org/search?q="],
   ["PubMed", "https://pubmed.ncbi.nlm.nih.gov/?term="],
@@ -973,18 +1040,20 @@ const PROBES = {
   crossref: "https://api.crossref.org/works?query=test&rows=1",
   doaj: "https://doaj.org/api/search/articles/test?pageSize=1",
   zenodo: "https://zenodo.org/api/records?q=test&size=1",
-  hal: "https://api.archives-ouvertes.fr/search/?q=test&rows=1&wt=json"
+  hal: "https://api.archives-ouvertes.fr/search/?q=test&rows=1&wt=json",
+  openaire: "https://api.openaire.eu/graph/v4/research-products?search=test&filter=type:publication&page_size=1"
 };
 async function testSources(){
   const ul = $("testList"); ul.innerHTML = "";
-  await Promise.all(Object.entries(PROBES).map(async ([k, u]) => {
+  const checks = Object.entries(PROBES).map(([k,u]) => [k,u,{}]);
+  await Promise.all(checks.map(async ([k,u,opts]) => {
     const li = document.createElement("li"); li.textContent = SOURCES[k].label + ": جارٍ الفحص…"; ul.appendChild(li);
     const t0 = performance.now(), c = new AbortController(), h = setTimeout(() => c.abort(), 10000);
     try {
-      const r = await fetch(u, { signal: c.signal });
+      const r = await fetch(u, {...opts, signal:c.signal});
       li.textContent = SOURCES[k].label + (r.ok ? ": يعمل (" + Math.round(performance.now() - t0) + " ms)" : ": رد بخطأ HTTP " + r.status);
     } catch(e){
-      li.textContent = SOURCES[k].label + ": لا يعمل من المتصفح (" + (e.name === "AbortError" ? "انتهت المهلة" : "محجوب CORS أو لا يوجد اتصال") + ")";
+      li.textContent = SOURCES[k].label + ": لا يعمل من المتصفح (" + (e.name === "AbortError" ? "انتهت المهلة" : "قد يكون CORS محجوباً أو لا يوجد اتصال") + ")";
     }
     clearTimeout(h);
   }));
@@ -1011,7 +1080,7 @@ function openDetail(i){
     <h2 class="ltr">${esc(it.title)}</h2>
     <div class="facts">${facts}</div>
     ${it.authors.length ? `<div class="by ltr">${esc(it.authors.join(", "))}</div>` : ""}
-    <div class="acts" style="margin-top:14px">${actions.join("")}</div>
+    <div class="acts" id="detailActions" style="margin-top:14px">${actions.join("")}</div>
     ${it.abstract ? `<div class="m-sec"><h3>الملخص (Abstract)</h3><div class="m-abstract ltr">${esc(it.abstract)}</div></div>` : ""}
     ${it.keywords && it.keywords.length ? `<div class="m-sec"><h3>الكلمات المفتاحية</h3><div class="facts ltr">${it.keywords.map(k => `<b>${esc(k)}</b>`).join("")}</div></div>` : ""}
     <div id="readerBox"></div>
@@ -1019,6 +1088,30 @@ function openDetail(i){
   $("detailOverlay").classList.add("show");
   document.body.classList.add("modal-open");
   loadReferences(it);
+  if (!it.pdf && it.doi) discoverPdfForDetail(it);
+}
+
+async function discoverPdfForDetail(it){
+  const actions = $("detailActions");
+  if (!actions) return;
+  const hint = document.createElement("span");
+  hint.className = "note";
+  hint.textContent = "جارٍ التحقق من توفر نسخة PDF مفتوحة…";
+  actions.appendChild(hint);
+  try {
+    const pdf = await findPdfForDoi(it.doi);
+    if (pdf){
+      it.pdf = pdf;
+      it.oa = true;
+      if (state.source === "openaire") renderResults();
+      if (currentItem === it && $("detailActions")){
+        const a = document.createElement("a");
+        a.className = "btn sm solid"; a.href = pdf; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "PDF مباشر"; actions.insertBefore(a, hint);
+      }
+    }
+  } catch(e){ /* Best-effort lookup: keep the original result usable if discovery fails. */ }
+  hint.remove();
 }
 
 async function loadReferences(it){
